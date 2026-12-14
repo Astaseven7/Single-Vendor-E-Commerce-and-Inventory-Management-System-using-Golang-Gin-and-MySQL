@@ -75,7 +75,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 
 		args := make([]interface{}, 0)
 
-		// Pelanggan hanya dapat melihat transaksi sendiri.
 		if user.Role == "pelanggan" {
 
 			if user.IDPelanggan == nil {
@@ -89,7 +88,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 			args = append(args, *user.IDPelanggan)
 		}
 
-		// Search berdasarkan ID penjualan.
 		if search != "" {
 
 			id, err := strconv.ParseInt(search, 10, 32)
@@ -105,7 +103,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 			args = append(args, id)
 		}
 
-		// Filter ID pelanggan.
 		if idPelanggan != "" {
 
 			id, err := strconv.ParseInt(idPelanggan, 10, 32)
@@ -121,7 +118,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 			args = append(args, id)
 		}
 
-		// Filter ID produk.
 		if idProduk != "" {
 
 			id, err := strconv.ParseInt(idProduk, 10, 32)
@@ -137,7 +133,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 			args = append(args, id)
 		}
 
-		// Filter status.
 		if status != "" {
 
 			if len([]rune(status)) > 50 {
@@ -151,7 +146,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 			args = append(args, status)
 		}
 
-		// Filter tanggal awal.
 		if tanggalAwal != "" {
 
 			_, err := time.Parse("2006-01-02", tanggalAwal)
@@ -167,7 +161,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 			args = append(args, tanggalAwal)
 		}
 
-		// Filter tanggal akhir.
 		if tanggalAkhir != "" {
 
 			_, err := time.Parse("2006-01-02", tanggalAkhir)
@@ -192,7 +185,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 			return
 		}
 
-		// Pagination.
 		query += `
 			ORDER BY id_penjualan DESC
 			LIMIT ? OFFSET ?

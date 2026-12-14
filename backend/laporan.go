@@ -67,7 +67,6 @@ func getLaporan(db *sql.DB) gin.HandlerFunc {
 
 		defer tx.Rollback()
 
-		// 1. Ringkasan penjualan.
 		var ringkasan RingkasanLaporan
 
 		err = tx.QueryRowContext(
@@ -94,7 +93,6 @@ func getLaporan(db *sql.DB) gin.HandlerFunc {
 			return
 		}
 
-		// 2. Laporan pendapatan per bulan.
 		rows, err := tx.QueryContext(
 			ctx,
 			`SELECT
@@ -143,7 +141,6 @@ func getLaporan(db *sql.DB) gin.HandlerFunc {
 			return
 		}
 
-		// 3. Top 10 produk terlaris.
 		rows, err = tx.QueryContext(
 			ctx,
 			`SELECT

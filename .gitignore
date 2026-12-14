@@ -1,0 +1,23 @@
+# Password dan konfigurasi rahasia
+.env
+.env.*
+!.env.example
+
+# Virtual environment
+.venv/
+venv/
+__pycache__/
+
+# Database dump dan backup besar
+bisnis_full.sql
+full_backup.sql
+*.dump
+*.jtl
+*.binlog
+*.zip
+
+# File executable
+*.exe
+
+# Hasil pengujian
+testing/results/

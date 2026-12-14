@@ -78,6 +78,18 @@ func getPelanggan(db *sql.DB) gin.HandlerFunc {
 				return
 			}
 
+			if p.Telepon != nil {
+
+				decrypted, err := decryptPhone(*p.Telepon)
+
+				if err != nil {
+					pelangganError(c, err)
+					return
+				}
+
+				p.Telepon = &decrypted
+			}
+
 			data = append(data, p)
 		}
 
@@ -100,6 +112,7 @@ func ubahPelanggan(db *sql.DB, aktivitas string) gin.HandlerFunc {
 
 		var req PelangganRequest
 		var id int
+		var encryptedPhone string
 
 		if aktivitas != "DELETE" {
 			if err := c.ShouldBindJSON(&req); err != nil {
@@ -138,6 +151,18 @@ func ubahPelanggan(db *sql.DB, aktivitas string) gin.HandlerFunc {
 				"message": "ID tidak valid",
 			})
 			return
+		}
+
+		if aktivitas != "DELETE" {
+
+			var err error
+
+			encryptedPhone, err = encryptPhone(req.Telepon)
+
+			if err != nil {
+				pelangganError(c, err)
+				return
+			}
 		}
 
 		ctx := c.Request.Context()
@@ -190,7 +215,7 @@ func ubahPelanggan(db *sql.DB, aktivitas string) gin.HandlerFunc {
 				req.Nama,
 				req.Alamat,
 				req.Email,
-				req.Telepon,
+				encryptedPhone,
 			)
 
 		case "UPDATE":
@@ -198,13 +223,13 @@ func ubahPelanggan(db *sql.DB, aktivitas string) gin.HandlerFunc {
 			_, err = tx.ExecContext(
 				ctx,
 				`UPDATE pelanggan
-				SET nama = ?, alamat = ?,
-				email = ?, telepon = ?
-				WHERE id_pelanggan = ?`,
+        SET nama = ?, alamat = ?,
+        email = ?, telepon = ?
+        WHERE id_pelanggan = ?`,
 				req.Nama,
 				req.Alamat,
 				req.Email,
-				req.Telepon,
+				encryptedPhone,
 				id,
 			)
 

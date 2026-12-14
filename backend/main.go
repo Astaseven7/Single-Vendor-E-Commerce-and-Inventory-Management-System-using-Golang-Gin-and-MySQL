@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"os"
 
 	"github.com/gin-gonic/gin"
 )
@@ -16,6 +17,21 @@ func main() {
 	defer db.Close()
 
 	log.Println("Database MySQL berhasil terhubung")
+
+	if err := initEncryption(); err != nil {
+		log.Fatal("Inisialisasi AES gagal: ", err)
+	}
+
+	log.Println("Enkripsi AES berhasil diinisialisasi")
+
+	if len(os.Args) > 1 && os.Args[1] == "-encrypt-telepon" {
+
+		if err := migratePhoneEncryption(db); err != nil {
+			log.Fatal("Migrasi enkripsi gagal: ", err)
+		}
+
+		return
+	}
 
 	router := gin.Default()
 

@@ -54,7 +54,6 @@ func checkout(db *sql.DB) gin.HandlerFunc {
 
 		defer tx.Rollback()
 
-		// Mengurangi stok produk.
 		result, err := tx.ExecContext(
 			ctx,
 			`UPDATE produk
@@ -85,7 +84,6 @@ func checkout(db *sql.DB) gin.HandlerFunc {
 			return
 		}
 
-		// Menambahkan data penjualan.
 		result, err = tx.ExecContext(
 			ctx,
 			`INSERT INTO penjualan
@@ -129,7 +127,6 @@ func checkout(db *sql.DB) gin.HandlerFunc {
 			return
 		}
 
-		// Mencatat audit log.
 		_, err = tx.ExecContext(
 			ctx,
 			`INSERT INTO audit_log
@@ -147,7 +144,6 @@ func checkout(db *sql.DB) gin.HandlerFunc {
 			return
 		}
 
-		// Commit seluruh perubahan.
 		if err := tx.Commit(); err != nil {
 			checkoutError(c, err)
 			return

@@ -51,6 +51,8 @@ func main() {
 
 	registerAuthRoutes(router, db)
 	registerProdukRoutes(router, db)
+	registerPelangganRoutes(router, db)
+	registerPenjualanRoutes(router, db)
 
 	router.Run("127.0.0.1:8080")
 }

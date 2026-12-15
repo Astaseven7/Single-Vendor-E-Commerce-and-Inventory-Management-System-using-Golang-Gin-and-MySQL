@@ -2,22 +2,21 @@
 .env
 .env.*
 !.env.example
-
-# Virtual environment
 .venv/
 venv/
 __pycache__/
-
-# Database dump dan backup besar
 bisnis_full.sql
 full_backup.sql
 *.dump
 *.jtl
 *.binlog
 *.zip
-
-# File executable
 *.exe
-
-# Hasil pengujian
 testing/results/
+testing/data/users_pelanggan.csv
+testing/data/users_admin.csv
+testing/data/users_pelanggan.csv
+testing/data/users_admin.csv
+testing/data/users_login.csv
+testing/data/users_admin.csv
+testing/data/users_pelanggan.csv

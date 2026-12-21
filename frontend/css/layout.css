@@ -1,0 +1,150 @@
+.site-header {
+    width: 100%;
+    height: var(--header-height);
+    background: var(--background);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-inner {
+    width: min(100% - 40px, var(--container-width));
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: var(--primary);
+}
+
+.header-nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.header-nav a {
+    color: var(--secondary);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.header-nav a:hover,
+.header-nav a.active {
+    color: var(--primary);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.page-wrapper {
+    width: min(100% - 40px, var(--container-width));
+    margin: 0 auto;
+    padding: 32px 0;
+}
+
+.page-heading {
+    margin-bottom: 28px;
+}
+
+.page-heading h1 {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.page-heading p {
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+}
+
+.dashboard-layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 28px;
+}
+
+.sidebar {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    height: fit-content;
+}
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.sidebar-menu a {
+    padding: 11px 13px;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    color: var(--secondary);
+    transition: var(--transition);
+}
+
+.sidebar-menu a:hover,
+.sidebar-menu a.active {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+.main-content {
+    min-width: 0;
+}
+
+.content-section {
+    margin-bottom: 32px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    .header-inner,
+    .page-wrapper {
+        width: calc(100% - 28px);
+    }
+
+    .header-nav {
+        display: none;
+    }
+
+    .dashboard-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .page-wrapper {
+        padding: 24px 0;
+    }
+}

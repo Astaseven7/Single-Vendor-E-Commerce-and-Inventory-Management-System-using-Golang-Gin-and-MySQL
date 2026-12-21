@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart | MONO</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/cart.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../index.html" class="brand">MONO.</a>
+
+            <nav class="header-nav">
+                <a href="../index.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="orders.html">My Orders</a>
+            </nav>
+
+            <div class="header-actions" id="header-actions"></div>
+                <a href="cart.html" class="btn btn-primary">Cart</a>
+                <a href="login.html" class="btn btn-secondary">Login</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-wrapper">
+
+        <section class="cart-heading">
+            <span class="section-label">YOUR SHOPPING BAG</span>
+            <h1>Shopping Cart</h1>
+            <p>Review your selected products before checkout.</p>
+        </section>
+
+        <section class="cart-layout">
+
+            <div class="cart-main">
+                <div class="cart-table-heading">
+                    <span>Product</span>
+                    <span>Price</span>
+                    <span>Quantity</span>
+                    <span>Subtotal</span>
+                </div>
+
+                <div id="cart-items"></div>
+
+                <div class="cart-empty" id="cart-empty" hidden>
+                    <h2>Your cart is empty</h2>
+                    <p>You haven't added any products yet.</p>
+                    <a href="products.html" class="btn btn-primary">
+                        Explore Products
+                    </a>
+                </div>
+            </div>
+
+            <aside class="cart-summary">
+                <h2>Order Summary</h2>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">Rp0</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span>Calculated at checkout</span>
+                </div>
+
+                <div class="summary-total">
+                    <span>Total</span>
+                    <strong id="cart-total">Rp0</strong>
+                </div>
+
+                <a href="checkout.html"
+                   class="btn btn-primary checkout-btn"
+                   id="checkout-btn">
+                    Proceed to Checkout
+                </a>
+
+                <a href="products.html" class="continue-shopping">
+                    Continue Shopping
+                </a>
+            </aside>
+
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div>
+                <a href="../index.html" class="brand">MONO.</a>
+                <p>Modern shopping for everyday living.</p>
+            </div>
+
+            <p>© 2026 MONO. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/data/products.js"></script>
+    <script src="../js/pages/cart.js"></script>
+    <script src="../js/pages/customer-session.js"></script>
+    
+</body>
+</html>

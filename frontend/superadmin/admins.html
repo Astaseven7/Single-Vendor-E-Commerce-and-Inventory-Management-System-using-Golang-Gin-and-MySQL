@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Management | MONO</title>
+    <link rel="stylesheet" href="../css/super-admin-admins.css">
+</head>
+<body>
+
+    <aside class="super-sidebar">
+        <a href="dashboard.html" class="brand">MONO.<span>SUPER</span></a>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="admins.html" class="active">Admin Management</a>
+            <a href="users.html">User Management</a>
+            <a href="roles.html">Roles & Permissions</a>
+            <a href="activity-logs.html">Activity Logs</a>
+            <a href="settings.html">System Settings</a>
+            <a href="reports.html">System Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-label">STORE</div>
+            <a href="../index.html" class="store-link">Back to Store</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="topbar-label">MONO / SUPER ADMIN</p>
+                <h2>Admin Management</h2>
+            </div>
+
+            <div class="admin-profile">
+                <div class="profile-avatar">SA</div>
+                <div>
+                    <strong>Super Admin</strong>
+                    <span>System Administrator</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="page-heading">
+            <div>
+                <h1>Manage Administrators</h1>
+                <p>Create, update, and manage administrator accounts.</p>
+            </div>
+
+            <button class="primary-button" id="open-add-modal">
+                + Add New Admin
+            </button>
+        </section>
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <span>Total Admins</span>
+                <h2 id="total-admins">0</h2>
+                <p>Registered administrators</p>
+            </article>
+
+            <article class="stat-card">
+                <span>Active Admins</span>
+                <h2 id="active-admins">0</h2>
+                <p>Currently active accounts</p>
+            </article>
+
+            <article class="stat-card">
+                <span>Inactive Admins</span>
+                <h2 id="inactive-admins">0</h2>
+                <p>Disabled accounts</p>
+            </article>
+
+        </section>
+
+        <!-- ADMIN TABLE -->
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Administrator List</h3>
+                    <p>All registered administrator accounts</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <input
+                    type="text"
+                    id="search-admin"
+                    placeholder="Search name or email..."
+                >
+
+                <select id="status-filter">
+                    <option value="all">All Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Administrator</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Created At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="admin-table-body">
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                No administrators found.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <footer class="page-footer">
+            MONO E-Commerce System &copy; 2026
+        </footer>
+
+    </main>
+
+    <!-- ADD / EDIT MODAL -->
+
+    <div class="modal-overlay" id="admin-modal">
+
+        <div class="modal">
+
+            <div class="modal-header">
+                <div>
+                    <h3 id="modal-title">Add New Admin</h3>
+                    <p>Enter administrator information below.</p>
+                </div>
+
+                <button class="close-button" id="close-modal">&times;</button>
+            </div>
+
+            <form id="admin-form">
+
+                <input type="hidden" id="admin-id">
+
+                <div class="form-group">
+                    <label for="admin-name">Full Name</label>
+                    <input
+                        type="text"
+                        id="admin-name"
+                        placeholder="Enter full name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-email">Email Address</label>
+                    <input
+                        type="email"
+                        id="admin-email"
+                        placeholder="Enter email address"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-phone">Phone Number</label>
+                    <input
+                        type="tel"
+                        id="admin-phone"
+                        placeholder="Enter phone number"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-status">Account Status</label>
+                    <select id="admin-status">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="form-note">
+                    Role is automatically assigned as Administrator.
+                    Account authentication will be implemented in the backend.
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="secondary-button" id="cancel-modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="primary-button">
+                        Save Admin
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <script src="../js/pages/super-admin-admins.js"></script>
+    <script src="../js/pages/mono-activity-logger.js"></script>
+
+</body>
+</html>

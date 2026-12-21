@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Management | MONO.ADMIN</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/admin-dashboard.css">
+    <link rel="stylesheet" href="../css/admin-customers.css">
+</head>
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <a href="dashboard.html" class="admin-brand">
+                MONO.<span>ADMIN</span>
+            </a>
+
+            <!-- ADMIN PROFILE -->
+            <div class="admin-sidebar-profile">
+                <a href="profile.html" class="sidebar-profile">
+
+                    <div class="sidebar-profile-avatar" id="sidebar-admin-avatar">
+                        A
+                    </div>
+
+                    <div class="sidebar-profile-info">
+                        <span id="sidebar-admin-name">Administrator</span>
+                        <small>Admin Profile</small>
+                    </div>
+
+                    <span class="sidebar-profile-arrow">›</span>
+
+                </a>
+            </div>
+
+            <!-- MAIN MENU -->
+            <div class="sidebar-label">MAIN MENU</div>
+
+            <nav class="admin-nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="products.html">Products</a>
+                <a href="categories.html">Categories</a>
+                <a href="inventory.html">Inventory</a>
+                <a href="orders.html">Orders</a>
+                <a href="customers.html" class="active">Customers</a>
+                <a href="suppliers.html">Suppliers</a>
+                <a href="reports.html">Reports</a>
+            </nav>
+
+            <!-- SIDEBAR BOTTOM -->
+            <div class="admin-sidebar-bottom">
+                <a href="../index.html">Back to Store</a>
+                <a href="login.html">Logout</a>
+            </div>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <h2>Customer Management</h2>
+                    <p>View and manage your customer information.</p>
+                </div>
+            </header>
+
+            <section class="admin-content">
+
+                <div class="customer-stats">
+
+                    <div class="customer-stat-card">
+                        <span>Total Customers</span>
+                        <h2 id="total-customers">0</h2>
+                    </div>
+
+                    <div class="customer-stat-card">
+                        <span>Total Orders</span>
+                        <h2 id="customer-total-orders">0</h2>
+                    </div>
+
+                    <div class="customer-stat-card">
+                        <span>Active Customers</span>
+                        <h2 id="active-customers">0</h2>
+                    </div>
+
+                    <div class="customer-stat-card">
+                        <span>Total Revenue</span>
+                        <h2 id="customer-revenue">Rp0</h2>
+                    </div>
+
+                </div>
+
+                <div class="customer-panel">
+
+                    <div class="customer-panel-heading">
+                        <div>
+                            <h3>All Customers</h3>
+                            <p>Customer records collected from orders.</p>
+                        </div>
+                    </div>
+
+                    <div class="customer-toolbar">
+
+                        <input
+                            type="search"
+                            id="customer-search"
+                            placeholder="Search name, email, or phone..."
+                        >
+
+                    </div>
+
+                    <div class="customer-table-wrapper">
+                        <table class="admin-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Total Orders</th>
+                                    <th>Total Spent</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="customer-table-body"></tbody>
+
+                        </table>
+                    </div>
+
+                    <div id="customer-empty-state" class="empty-state hidden">
+                        <h3>No customers found</h3>
+                        <p>Customer records will appear here after an order is placed.</p>
+                    </div>
+
+                </div>
+
+                <div class="customer-panel customer-detail-panel hidden" id="customer-detail-panel">
+
+                    <div class="customer-panel-heading">
+                        <div>
+                            <h3>Customer Details</h3>
+                            <p id="detail-customer-name">Customer information</p>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            id="close-customer-detail"
+                        >
+                            Close
+                        </button>
+                    </div>
+
+                    <div id="customer-detail-content"></div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="../js/pages/admin-customers.js"></script>
+    <script src="../js/pages/mono-activity-logger.js"></script>
+    <script src="../js/pages/admin-sidebar-profile.js"></script>
+
+</body>
+</html>

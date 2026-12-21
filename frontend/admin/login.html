@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Login | MONO.</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/admin-login.css">
+</head>
+<body>
+
+    <main class="login-page">
+
+        <section class="login-container">
+
+            <a href="../index.html" class="login-brand">
+                MONO.<span>ADMIN</span>
+            </a>
+
+            <div class="login-heading">
+                <h1>Admin Login</h1>
+                <p>Sign in to access the MONO. administration panel.</p>
+            </div>
+
+            <form id="admin-login-form">
+
+                <div class="form-group">
+                    <label for="login-username">Username or Email</label>
+                    <input
+                        type="text"
+                        id="login-username"
+                        name="username"
+                        placeholder="Enter your username or email"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input
+                        type="password"
+                        id="login-password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <p id="login-error" class="login-error" role="alert"></p>
+
+                <button type="submit" id="login-button">
+                    Sign In
+                </button>
+
+            </form>
+
+            <div class="login-footer">
+                <a href="../index.html">Back to Store</a>
+                <span>MONO. Administration</span>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="../js/pages/admin-login.js"></script>
+
+</body>
+</html>

@@ -24,7 +24,6 @@ type Penjualan struct {
 
 func getPenjualan(db *sql.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
-
 		user := c.MustGet("user").(User)
 
 		page, err := strconv.Atoi(
@@ -59,24 +58,23 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		tanggalAkhir := c.Query("tanggal_akhir")
 
 		query := `
-			SELECT
-				id_penjualan,
-				id_pelanggan,
-				id_produk,
-				DATE_FORMAT(tanggal, '%Y-%m-%d'),
-				jumlah,
-				harga_satuan,
-				total,
-				status,
-				metode_pembayaran
-			FROM penjualan
-			WHERE 1 = 1
-		`
+            SELECT
+                id_penjualan,
+                id_pelanggan,
+                id_produk,
+                DATE_FORMAT(tanggal, '%Y-%m-%d'),
+                jumlah,
+                harga_satuan,
+                total,
+                status,
+                metode_pembayaran
+            FROM penjualan
+            WHERE 1 = 1
+        `
 
 		args := make([]interface{}, 0)
 
 		if user.Role == "pelanggan" {
-
 			if user.IDPelanggan == nil {
 				c.JSON(403, gin.H{
 					"message": "Akun pelanggan tidak valid",
@@ -89,7 +87,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		}
 
 		if search != "" {
-
 			id, err := strconv.ParseInt(search, 10, 32)
 
 			if err != nil || id <= 0 {
@@ -104,7 +101,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		}
 
 		if idPelanggan != "" {
-
 			id, err := strconv.ParseInt(idPelanggan, 10, 32)
 
 			if err != nil || id <= 0 {
@@ -119,7 +115,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		}
 
 		if idProduk != "" {
-
 			id, err := strconv.ParseInt(idProduk, 10, 32)
 
 			if err != nil || id <= 0 {
@@ -134,7 +129,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		}
 
 		if status != "" {
-
 			if len([]rune(status)) > 50 {
 				c.JSON(400, gin.H{
 					"message": "Status tidak valid",
@@ -147,7 +141,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		}
 
 		if tanggalAwal != "" {
-
 			_, err := time.Parse("2006-01-02", tanggalAwal)
 
 			if err != nil {
@@ -162,7 +155,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		}
 
 		if tanggalAkhir != "" {
-
 			_, err := time.Parse("2006-01-02", tanggalAkhir)
 
 			if err != nil {
@@ -186,9 +178,9 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		}
 
 		query += `
-			ORDER BY id_penjualan DESC
-			LIMIT ? OFFSET ?
-		`
+            ORDER BY id_penjualan DESC
+            LIMIT ? OFFSET ?
+        `
 
 		args = append(args, limit+1, offset)
 
@@ -212,7 +204,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		data := make([]Penjualan, 0)
 
 		for rows.Next() {
-
 			var p Penjualan
 
 			err := rows.Scan(
@@ -262,10 +253,14 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 	}
 }
 
-func registerPenjualanRoutes(
-	router *gin.Engine,
-	db *sql.DB,
-) {
+func registerPenjualanRoutes(router *gin.Engine, db *sql.DB) {
+
+	router.GET(
+		"/api/orders",
+		requireAuth(db),
+		requireRole("pelanggan"),
+		getCustomerOrders(db),
+	)
 
 	router.GET(
 		"/api/penjualan",

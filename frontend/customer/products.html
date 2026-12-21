@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products | MONO</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/products.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../index.html" class="brand">MONO.</a>
+
+            <nav class="header-nav">
+                <a href="../index.html">Home</a>
+                <a href="products.html" class="active">Products</a>
+                <a href="orders.html">My Orders</a>
+            </nav>
+            <div class="header-actions" id="header-actions">
+                <a href="login.html" class="btn btn-secondary">Login</a>
+                <a href="register.html" class="btn btn-primary">Sign Up</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-wrapper">
+
+        <section class="catalog-heading">
+            <span class="section-label">OUR COLLECTION</span>
+            <h1>Discover Products</h1>
+            <p>Explore our collection and find something you love.</p>
+        </section>
+
+        <section class="catalog-toolbar">
+            <div class="search-box">
+                <input
+                    type="search"
+                    id="product-search"
+                    class="form-control"
+                    placeholder="Search products..."
+                >
+            </div>
+
+            <div class="filter-group">
+                <select id="category-filter" class="form-control">
+                    <option value="all">All Categories</option>
+                </select>
+
+                <select id="sort-filter" class="form-control">
+                    <option value="default">Default Sorting</option>
+                    <option value="low-high">Price: Low to High</option>
+                    <option value="high-low">Price: High to Low</option>
+                    <option value="name">Name: A to Z</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="catalog-content">
+            <div class="catalog-result">
+                <p id="product-count">Showing products</p>
+            </div>
+
+            <div class="catalog-grid" id="catalog-products"></div>
+
+            <div class="empty-state" id="empty-state" hidden>
+                <h3>No Products Found</h3>
+                <p>Try changing your search or category filter.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div>
+                <a href="../index.html" class="brand">MONO.</a>
+                <p>Modern shopping for everyday living.</p>
+            </div>
+
+            <p>© 2026 MONO. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/data/products.js"></script>
+    <script src="../js/pages/products.js"></script>
+    <script src="../js/pages/customer-session.js"></script>
+</body>
+</html>

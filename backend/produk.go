@@ -39,14 +39,87 @@ func getProduk(db *sql.DB) gin.HandlerFunc {
 		limit := 20
 		offset := (page - 1) * limit
 
-		rows, err := db.QueryContext(
-			c.Request.Context(),
-			`SELECT id_produk, nama_produk, kategori, harga, stok
-			FROM produk
-			ORDER BY id_produk
-			LIMIT ? OFFSET ?`,
-			limit, offset,
+		search := strings.TrimSpace(c.Query("search"))
+		kategori := strings.TrimSpace(c.Query("kategori"))
+		sorting := c.Query("sort")
+
+		where := " WHERE 1=1"
+		args := []interface{}{}
+
+		if search != "" {
+			where += " AND (nama_produk LIKE ? OR kategori LIKE ?)"
+			args = append(args, "%"+search+"%", "%"+search+"%")
+		}
+
+		if kategori != "" && kategori != "all" {
+			where += " AND kategori = ?"
+			args = append(args, kategori)
+		}
+
+		orderBy := "id_produk ASC"
+
+		switch sorting {
+		case "low-high":
+			orderBy = "harga ASC, id_produk ASC"
+		case "high-low":
+			orderBy = "harga DESC, id_produk ASC"
+		case "name":
+			orderBy = "nama_produk ASC, id_produk ASC"
+		}
+
+		ctx := c.Request.Context()
+
+		var total int64
+
+		err = db.QueryRowContext(
+			ctx,
+			"SELECT COUNT(*) FROM produk"+where,
+			args...,
+		).Scan(&total)
+
+		if err != nil {
+			produkError(c, err)
+			return
+		}
+
+		kategoriRows, err := db.QueryContext(ctx,
+			`SELECT DISTINCT kategori
+             FROM produk
+             WHERE kategori IS NOT NULL AND kategori != ''
+             ORDER BY kategori`,
 		)
+
+		if err != nil {
+			produkError(c, err)
+			return
+		}
+		defer kategoriRows.Close()
+
+		categories := make([]string, 0)
+
+		for kategoriRows.Next() {
+			var category string
+			if err := kategoriRows.Scan(&category); err != nil {
+				produkError(c, err)
+				return
+			}
+			categories = append(categories, category)
+		}
+
+		if err := kategoriRows.Err(); err != nil {
+			produkError(c, err)
+			return
+		}
+
+		kategoriRows.Close()
+
+		query := `SELECT id_produk, nama_produk, kategori, harga, stok
+                  FROM produk` + where +
+			" ORDER BY " + orderBy + " LIMIT ? OFFSET ?"
+
+		args = append(args, limit, offset)
+
+		rows, err := db.QueryContext(ctx, query, args...)
 
 		if err != nil {
 			produkError(c, err)
@@ -82,10 +155,13 @@ func getProduk(db *sql.DB) gin.HandlerFunc {
 		}
 
 		c.JSON(200, gin.H{
-			"status": "success",
-			"page":   page,
-			"limit":  limit,
-			"data":   data,
+			"status":      "success",
+			"page":        page,
+			"limit":       limit,
+			"total":       total,
+			"total_pages": (total + int64(limit) - 1) / int64(limit),
+			"categories":  categories,
+			"data":        data,
 		})
 	}
 }
@@ -267,9 +343,9 @@ func produkError(c *gin.Context, err error) {
 }
 
 func registerProdukRoutes(router *gin.Engine, db *sql.DB) {
-	router.GET("/api/produk",
+	router.GET("/api/produk/:id",
 		requireAuth(db),
-		getProduk(db),
+		getProdukByID(db),
 	)
 
 	router.POST("/api/produk",

@@ -1,0 +1,144 @@
+/* ROOT VARIABLES */
+
+:root {
+    /* Colors */
+    --primary: #111111;
+    --primary-hover: #333333;
+
+    --secondary: #666666;
+    --text: #171717;
+    --text-muted: #888888;
+
+    --background: #ffffff;
+    --surface: #f7f7f7;
+    --surface-hover: #eeeeee;
+
+    --border: #e5e5e5;
+    --border-dark: #cccccc;
+
+    --success: #23865a;
+    --danger: #d64545;
+
+    /* Typography */
+    --font-main: 'Inter', sans-serif;
+
+    /* Font Sizes */
+    --text-xs: 12px;
+    --text-sm: 14px;
+    --text-base: 16px;
+    --text-lg: 18px;
+    --text-xl: 24px;
+    --text-2xl: 32px;
+    --text-3xl: 40px;
+
+    /* Spacing */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --space-8: 64px;
+
+    /* Radius */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+
+    /* Shadows */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+
+    /* Layout */
+    --container-width: 1280px;
+    --header-height: 72px;
+
+    /* Transition */
+    --transition: 0.2s ease;
+}
+
+/* RESET */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-main);
+    font-size: var(--text-base);
+    color: var(--text);
+    background: var(--background);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* BASIC ELEMENTS */
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+ul {
+    list-style: none;
+}
+
+/* GLOBAL CONTAINER */
+
+.container {
+    width: min(100% - 40px, var(--container-width));
+    margin-inline: auto;
+}
+
+/* TEXT UTILITIES */
+
+.text-muted {
+    color: var(--text-muted);
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-bold {
+    font-weight: 700;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    :root {
+        --header-height: 64px;
+        --text-3xl: 32px;
+        --text-2xl: 26px;
+    }
+
+    .container {
+        width: min(100% - 28px, var(--container-width));
+    }
+}

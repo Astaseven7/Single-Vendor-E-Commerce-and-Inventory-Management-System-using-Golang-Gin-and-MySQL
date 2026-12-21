@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports Management | MONO.ADMIN</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/admin-dashboard.css">
+    <link rel="stylesheet" href="../css/admin-reports.css">
+</head>
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <a href="dashboard.html" class="admin-brand">
+                MONO.<span>ADMIN</span>
+            </a>
+
+            <!-- ADMIN PROFILE -->
+            <div class="admin-sidebar-profile">
+                <a href="profile.html" class="sidebar-profile">
+
+                    <div class="sidebar-profile-avatar" id="sidebar-admin-avatar">
+                        A
+                    </div>
+
+                    <div class="sidebar-profile-info">
+                        <span id="sidebar-admin-name">Administrator</span>
+                        <small>Admin Profile</small>
+                    </div>
+
+                    <span class="sidebar-profile-arrow">›</span>
+
+                </a>
+            </div>
+
+            <!-- MAIN MENU -->
+            <div class="sidebar-label">MAIN MENU</div>
+
+            <nav class="admin-nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="products.html">Products</a>
+                <a href="categories.html">Categories</a>
+                <a href="inventory.html">Inventory</a>
+                <a href="orders.html">Orders</a>
+                <a href="customers.html">Customers</a>
+                <a href="suppliers.html">Suppliers</a>
+                <a href="reports.html" class="active">Reports</a>
+            </nav>
+
+            <!-- SIDEBAR BOTTOM -->
+            <div class="admin-sidebar-bottom">
+                <a href="../index.html">Back to Store</a>
+                <a href="login.html">Logout</a>
+            </div>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <h2>Reports Management</h2>
+                    <p>Monitor your store performance and sales.</p>
+                </div>
+            </header>
+
+            <section class="admin-content">
+
+                <!-- FILTER -->
+                <div class="report-filter-panel">
+
+                    <div>
+                        <h3>Sales Report</h3>
+                        <p>Choose a period to generate your report.</p>
+                    </div>
+
+                    <select id="report-period">
+                        <option value="7">Last 7 Days</option>
+                        <option value="30" selected>Last 30 Days</option>
+                        <option value="90">Last 90 Days</option>
+                        <option value="all">All Time</option>
+                    </select>
+
+                </div>
+
+                <!-- STATISTICS -->
+                <div class="report-stats">
+
+                    <div class="report-stat-card">
+                        <span>Total Revenue</span>
+                        <h2 id="report-revenue">Rp 0</h2>
+                    </div>
+
+                    <div class="report-stat-card">
+                        <span>Total Orders</span>
+                        <h2 id="report-orders">0</h2>
+                    </div>
+
+                    <div class="report-stat-card">
+                        <span>Average Order Value</span>
+                        <h2 id="report-average">Rp 0</h2>
+                    </div>
+
+                    <div class="report-stat-card">
+                        <span>Completed Orders</span>
+                        <h2 id="report-completed">0</h2>
+                    </div>
+
+                </div>
+
+                <!-- SALES CHART -->
+                <div class="report-panel">
+
+                    <div class="report-panel-heading">
+                        <div>
+                            <h3>Sales Overview</h3>
+                            <p>Revenue generated during the selected period.</p>
+                        </div>
+                    </div>
+
+                    <div class="report-chart" id="sales-chart"></div>
+
+                </div>
+
+                <!-- TWO COLUMN REPORTS -->
+                <div class="report-grid">
+
+                    <div class="report-panel">
+
+                        <div class="report-panel-heading">
+                            <div>
+                                <h3>Top Selling Products</h3>
+                                <p>Products with the highest quantities sold.</p>
+                            </div>
+                        </div>
+
+                        <div id="top-products" class="top-products-list"></div>
+
+                    </div>
+
+                    <div class="report-panel">
+
+                        <div class="report-panel-heading">
+                            <div>
+                                <h3>Order Status</h3>
+                                <p>Distribution of orders by status.</p>
+                            </div>
+                        </div>
+
+                        <div id="order-status-report" class="status-report-list"></div>
+
+                    </div>
+
+                </div>
+
+                <!-- REPORT TABLE -->
+                <div class="report-panel">
+
+                    <div class="report-panel-heading">
+                        <div>
+                            <h3>Sales Details</h3>
+                            <p>Daily sales summary.</p>
+                        </div>
+                    </div>
+
+                    <div class="report-table-wrapper">
+
+                        <table class="admin-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Total Orders</th>
+                                    <th>Items Sold</th>
+                                    <th>Revenue</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="sales-table-body"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="../js/data/products.js"></script>
+    <script src="../js/pages/admin-reports.js"></script>
+    <script src="../js/pages/mono-activity-logger.js"></script>
+    <script src="../js/pages/admin-sidebar-profile.js"></script>
+
+</body>
+</html>

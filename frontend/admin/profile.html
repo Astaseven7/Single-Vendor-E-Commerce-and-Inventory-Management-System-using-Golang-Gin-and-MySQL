@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Profile | MONO.</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/admin-dashboard.css">
+    <link rel="stylesheet" href="../css/admin-profile.css">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+
+        <a href="dashboard.html" class="admin-brand">
+            MONO.<span>ADMIN</span>
+        </a>
+
+        <div class="admin-sidebar-profile">
+            <a href="profile.html" class="sidebar-profile active">
+                <div class="sidebar-profile-avatar" id="sidebar-admin-avatar">
+                    A
+                </div>
+
+                <div class="sidebar-profile-info">
+                    <span id="sidebar-admin-name">Administrator</span>
+                    <small>Admin Profile</small>
+                </div>
+
+                <span class="sidebar-profile-arrow">›</span>
+            </a>
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="admin-nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="products.html">Products</a>
+            <a href="categories.html">Categories</a>
+            <a href="inventory.html">Inventory</a>
+            <a href="orders.html">Orders</a>
+            <a href="customers.html">Customers</a>
+            <a href="suppliers.html">Suppliers</a>
+            <a href="reports.html">Reports</a>
+        </nav>
+
+        <div class="admin-sidebar-bottom">
+            <a href="../index.html">Back to Store</a>
+            <a href="login.html">Logout</a>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+            <div>
+                <h1>Admin Profile</h1>
+                <p>Manage your account and personal information.</p>
+            </div>
+        </header>
+
+
+        <section class="admin-content profile-page">
+
+            <!-- PAGE INTRO -->
+            <div class="profile-page-heading">
+                <div>
+                    <span class="profile-eyebrow">ACCOUNT SETTINGS</span>
+                    <h2>Personal Information</h2>
+                    <p>View and manage your administrator account details.</p>
+                </div>
+            </div>
+
+
+            <!-- PROFILE INFORMATION -->
+            <section class="profile-card">
+
+                <div class="profile-card-header">
+                    <div>
+                        <span class="profile-section-label">01 / ACCOUNT</span>
+                        <h2>Profile Information</h2>
+                        <p>Update your personal administrator information.</p>
+                    </div>
+                </div>
+
+                <div class="profile-overview">
+
+                    <div class="profile-avatar">
+                        A
+                    </div>
+
+                    <div class="profile-overview-info">
+                        <h3 id="profile-display-name">Administrator</h3>
+                        <p id="profile-display-role">Administrator</p>
+                    </div>
+
+                </div>
+
+                <div class="profile-divider"></div>
+
+                <form id="profile-form">
+
+                    <div class="profile-form-grid">
+
+                        <div class="form-group">
+                            <label for="admin-name">Full Name</label>
+                            <input
+                                type="text"
+                                id="admin-name"
+                                name="name"
+                                placeholder="Enter your full name"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="admin-username">Username</label>
+                            <input
+                                type="text"
+                                id="admin-username"
+                                name="username"
+                                placeholder="Enter your username"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="admin-email">Email Address</label>
+                            <input
+                                type="email"
+                                id="admin-email"
+                                name="email"
+                                placeholder="Enter your email address"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="admin-role">Account Role</label>
+                            <input
+                                type="text"
+                                id="admin-role"
+                                name="role"
+                                readonly
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="profile-form-actions">
+                        <button type="submit" class="btn-primary">
+                            Save Changes
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
+
+            <!-- PASSWORD SECTION -->
+            <section class="profile-card">
+
+                <div class="profile-card-header">
+                    <div>
+                        <span class="profile-section-label">02 / SECURITY</span>
+                        <h2>Change Password</h2>
+                        <p>Keep your administrator account secure.</p>
+                    </div>
+                </div>
+
+                <form id="password-form">
+
+                    <div class="profile-password-fields">
+
+                        <div class="form-group">
+                            <label for="current-password">Current Password</label>
+                            <input
+                                type="password"
+                                id="current-password"
+                                placeholder="Enter current password"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="new-password">New Password</label>
+                            <input
+                                type="password"
+                                id="new-password"
+                                placeholder="Enter new password"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirm-password">Confirm New Password</label>
+                            <input
+                                type="password"
+                                id="confirm-password"
+                                placeholder="Re-enter new password"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="profile-form-actions">
+                        <button type="submit" class="btn-primary">
+                            Update Password
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="../js/pages/mono-activity-logger.js"></script>
+<script src="../js/pages/admin-profile.js"></script>
+<script src="../js/pages/admin-sidebar-profile.js"></script>
+
+</body>
+</html>

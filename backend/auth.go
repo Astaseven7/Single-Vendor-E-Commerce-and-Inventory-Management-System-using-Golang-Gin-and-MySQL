@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
@@ -33,6 +34,12 @@ type Session struct {
 var sessions = make(map[string]Session)
 var sessionMu sync.Mutex
 
+// Older registrations stored the email as username. Accept a matching
+// local part only when it also matches the name and identifies one account.
+const legacyAliasSQL = "u.role='pelanggan' AND u.username=p.email AND p.nama=? AND p.nama=SUBSTRING_INDEX(p.email,'@',1) AND p.email LIKE '%@%'"
+
+const loginSQL = "SELECT u.id_user,u.id_pelanggan,u.username,u.password_hash,u.role,u.is_active FROM users u LEFT JOIN pelanggan p USING(id_pelanggan) WHERE u.username=? OR (u.role='pelanggan' AND p.email=? AND p.email LIKE '%@%') OR (" + legacyAliasSQL + ") ORDER BY u.username=? DESC LIMIT 2"
+
 func login(db *sql.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var req LoginRequest
@@ -58,21 +65,35 @@ func login(db *sql.DB) gin.HandlerFunc {
 			return
 		}
 
-		err := db.QueryRowContext(
-			c.Request.Context(),
-			`SELECT id_user, id_pelanggan, username,
-			password_hash, role, is_active
-			FROM users WHERE username = ?`,
-			req.Username,
-		).Scan(
-			&user.ID,
-			&user.IDPelanggan,
-			&user.Username,
-			&passwordHash,
-			&user.Role,
-			&user.IsActive,
-		)
+		rows, err := db.QueryContext(c.Request.Context(), loginSQL, req.Username, req.Username, req.Username, req.Username)
+		if err != nil {
+			c.JSON(500, gin.H{"message": "Database error"})
+			return
+		}
+		defer rows.Close()
+		if !rows.Next() {
+			err = rows.Err()
+			if err == nil {
+				err = sql.ErrNoRows
+			}
+		} else {
+			err = rows.Scan(
+				&user.ID,
+				&user.IDPelanggan,
+				&user.Username,
+				&passwordHash,
+				&user.Role,
+				&user.IsActive,
+			)
 
+			if err == nil && rows.Next() && !strings.EqualFold(user.Username, req.Username) {
+				err = sql.ErrNoRows
+			}
+			if err == nil {
+				err = rows.Err()
+			}
+		}
+		rows.Close()
 		if err == sql.ErrNoRows {
 			c.JSON(401, gin.H{
 				"message": "Username atau password salah",
@@ -241,6 +262,7 @@ func requireRole(roles ...string) gin.HandlerFunc {
 }
 
 func registerAuthRoutes(router *gin.Engine, db *sql.DB) {
+	router.POST("/api/register", registerCustomer(db))
 	router.POST("/api/login", login(db))
 	router.POST("/api/logout", logout)
 

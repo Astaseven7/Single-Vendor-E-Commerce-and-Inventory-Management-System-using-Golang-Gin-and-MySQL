@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Reports | MONO</title>
+
+    <link rel="stylesheet" href="../css/super-admin-dashboard.css">
+    <link rel="stylesheet" href="../css/super-admin-reports.css">
+</head>
+<body>
+
+    <aside class="super-sidebar">
+        <a href="dashboard.html" class="brand">MONO.<span>SUPER</span></a>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="admins.html">Admin Management</a>
+            <a href="users.html">User Management</a>
+            <a href="roles.html">Roles & Permissions</a>
+            <a href="activity-logs.html">Activity Logs</a>
+            <a href="settings.html">System Settings</a>
+            <a href="reports.html" class="active">System Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-label">STORE</div>
+            <a href="../index.html" class="store-link">Back to Store</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="topbar-label">MONO / SUPER ADMIN</p>
+                <h2>System Reports</h2>
+            </div>
+
+            <div class="admin-profile">
+                <div class="profile-avatar">SA</div>
+                <div>
+                    <strong>Super Admin</strong>
+                    <span>System Administrator</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="reports-welcome">
+            <div>
+                <h1>System Reports</h1>
+                <p>Analyze the overall performance and activity of your MONO platform.</p>
+            </div>
+
+            <span class="date-display" id="current-date">--</span>
+        </section>
+
+        <!-- REPORT FILTER -->
+
+        <section class="report-toolbar">
+            <div>
+                <label for="report-period">Reporting Period</label>
+                <select id="report-period">
+                    <option value="7">Last 7 Days</option>
+                    <option value="30" selected>Last 30 Days</option>
+                    <option value="90">Last 90 Days</option>
+                    <option value="all">All Time</option>
+                </select>
+            </div>
+
+            <button type="button" id="export-report" class="export-btn">
+                Export Report
+            </button>
+        </section>
+
+        <!-- OVERVIEW -->
+
+        <section class="report-section">
+            <div class="section-heading">
+                <h3>System Overview</h3>
+                <p>Key performance indicators across the platform.</p>
+            </div>
+
+            <div class="report-stats-grid">
+
+                <article class="report-stat-card">
+                    <span>Total Revenue</span>
+                    <h2 id="report-revenue">Rp 0</h2>
+                    <p>Non-cancelled orders</p>
+                </article>
+
+                <article class="report-stat-card">
+                    <span>Total Orders</span>
+                    <h2 id="report-orders">0</h2>
+                    <p>Orders in selected period</p>
+                </article>
+
+                <article class="report-stat-card">
+                    <span>Customers</span>
+                    <h2 id="report-customers">0</h2>
+                    <p>Registered customers</p>
+                </article>
+
+                <article class="report-stat-card">
+                    <span>Products</span>
+                    <h2 id="report-products">0</h2>
+                    <p>Registered products</p>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- SALES ANALYTICS -->
+
+        <section class="report-section">
+            <div class="section-heading">
+                <h3>Sales Analytics</h3>
+                <p>Revenue and order performance over time.</p>
+            </div>
+
+            <div class="report-panel">
+                <div class="report-panel-header">
+                    <h4>Revenue Overview</h4>
+                    <span>Revenue by date</span>
+                </div>
+
+                <div class="chart-container" id="revenue-chart">
+                    <p class="chart-placeholder">Revenue chart will appear here.</p>
+                </div>
+            </div>
+
+            <div class="report-panel">
+                <div class="report-panel-header">
+                    <h4>Order Overview</h4>
+                    <span>Orders by date</span>
+                </div>
+
+                <div class="chart-container" id="orders-chart">
+                    <p class="chart-placeholder">Order chart will appear here.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- USER ANALYTICS -->
+
+        <section class="report-section">
+            <div class="section-heading">
+                <h3>User Analytics</h3>
+                <p>Overview of registered users and administrators.</p>
+            </div>
+
+            <div class="report-panel">
+                <div class="report-panel-header">
+                    <h4>User Statistics</h4>
+                </div>
+
+                <div class="analytics-list">
+                    <div class="analytics-item">
+                        <span>Total Customers</span>
+                        <strong id="analytics-customers">0</strong>
+                    </div>
+
+                    <div class="analytics-item">
+                        <span>Total Admins</span>
+                        <strong id="analytics-admins">0</strong>
+                    </div>
+
+                    <div class="analytics-item">
+                        <span>Active Admins</span>
+                        <strong id="analytics-active-admins">0</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRODUCT PERFORMANCE -->
+
+        <section class="report-section">
+            <div class="section-heading">
+                <h3>Product Performance</h3>
+                <p>Product sales and inventory condition.</p>
+            </div>
+
+            <div class="report-panel">
+                <div class="report-panel-header">
+                    <h4>Top Selling Products</h4>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Units Sold</th>
+                                <th>Revenue</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="top-products">
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    No product data available.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="inventory-report-grid">
+                <article class="inventory-report-card">
+                    <span>Low Stock Products</span>
+                    <h2 id="analytics-low-stock">0</h2>
+                </article>
+
+                <article class="inventory-report-card">
+                    <span>Out of Stock</span>
+                    <h2 id="analytics-out-stock">0</h2>
+                </article>
+            </div>
+        </section>
+
+        <!-- ORDER ANALYTICS -->
+
+        <section class="report-section">
+            <div class="section-heading">
+                <h3>Order Analytics</h3>
+                <p>Distribution of order statuses.</p>
+            </div>
+
+            <div class="report-panel">
+                <div class="analytics-list">
+                    <div class="analytics-item">
+                        <span>Pending</span>
+                        <strong id="status-pending">0</strong>
+                    </div>
+
+                    <div class="analytics-item">
+                        <span>Processing</span>
+                        <strong id="status-processing">0</strong>
+                    </div>
+
+                    <div class="analytics-item">
+                        <span>Shipped</span>
+                        <strong id="status-shipped">0</strong>
+                    </div>
+
+                    <div class="analytics-item">
+                        <span>Completed</span>
+                        <strong id="status-completed">0</strong>
+                    </div>
+
+                    <div class="analytics-item">
+                        <span>Cancelled</span>
+                        <strong id="status-cancelled">0</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="page-footer">
+            MONO E-Commerce System &copy; 2026
+        </footer>
+
+    </main>
+
+    <script src="../js/data/products.js"></script>
+    <script src="../js/pages/super-admin-reports.js"></script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management | MONO.ADMIN</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/admin-dashboard.css">
+    <link rel="stylesheet" href="../css/admin-inventory.css">
+</head>
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <a href="dashboard.html" class="admin-brand">
+                MONO.<span>ADMIN</span>
+            </a>
+
+            <!-- ADMIN PROFILE -->
+            <div class="admin-sidebar-profile">
+                <a href="profile.html" class="sidebar-profile">
+
+                    <div class="sidebar-profile-avatar" id="sidebar-admin-avatar">
+                        A
+                    </div>
+
+                    <div class="sidebar-profile-info">
+                        <span id="sidebar-admin-name">Administrator</span>
+                        <small>Admin Profile</small>
+                    </div>
+
+                    <span class="sidebar-profile-arrow">›</span>
+
+                </a>
+            </div>
+
+            <!-- MAIN MENU -->
+            <div class="sidebar-label">MAIN MENU</div>
+
+            <nav class="admin-nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="products.html">Products</a>
+                <a href="categories.html">Categories</a>
+                <a href="inventory.html" class="active">Inventory</a>
+                <a href="orders.html">Orders</a>
+                <a href="customers.html">Customers</a>
+                <a href="suppliers.html">Suppliers</a>
+                <a href="reports.html">Reports</a>
+            </nav>
+
+            <!-- SIDEBAR BOTTOM -->
+            <div class="admin-sidebar-bottom">
+                <a href="../index.html">Back to Store</a>
+                <a href="login.html">Logout</a>
+            </div>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <h2>Inventory Management</h2>
+                    <p>Monitor and manage your product stock.</p>
+                </div>
+            </header>
+
+            <section class="admin-content">
+
+                <div class="inventory-stats">
+
+                    <div class="inventory-stat-card">
+                        <span>Total Products</span>
+                        <h2 id="total-products">0</h2>
+                    </div>
+
+                    <div class="inventory-stat-card">
+                        <span>In Stock</span>
+                        <h2 id="in-stock-count">0</h2>
+                    </div>
+
+                    <div class="inventory-stat-card">
+                        <span>Low Stock</span>
+                        <h2 id="low-stock-count">0</h2>
+                    </div>
+
+                    <div class="inventory-stat-card">
+                        <span>Out of Stock</span>
+                        <h2 id="out-stock-count">0</h2>
+                    </div>
+
+                </div>
+
+                <div class="inventory-panel">
+
+                    <div class="inventory-heading">
+                        <div>
+                            <h3>Stock Overview</h3>
+                            <p>View and monitor product availability.</p>
+                        </div>
+
+                        <button class="btn btn-primary" id="open-stock-form">
+                            + Stock Adjustment
+                        </button>
+                    </div>
+
+                    <div class="inventory-toolbar">
+
+                        <input
+                            type="search"
+                            id="inventory-search"
+                            placeholder="Search products..."
+                        >
+
+                        <select id="stock-filter">
+                            <option value="all">All Stock</option>
+                            <option value="in">In Stock</option>
+                            <option value="low">Low Stock</option>
+                            <option value="out">Out of Stock</option>
+                        </select>
+
+                    </div>
+
+                    <div class="inventory-table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Current Stock</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="inventory-table-body"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="inventory-empty-state" class="empty-state hidden">
+                        <h3>No products found</h3>
+                        <p>Try changing your search or filter.</p>
+                    </div>
+
+                </div>
+
+                <div class="inventory-panel stock-form-panel hidden" id="stock-form-panel">
+
+                    <div class="inventory-heading">
+                        <div>
+                            <h3>Stock Adjustment</h3>
+                            <p>Record incoming or outgoing product stock.</p>
+                        </div>
+                    </div>
+
+                    <form id="stock-form">
+
+                        <div class="inventory-form-grid">
+
+                            <div class="form-group">
+                                <label for="stock-product">Product</label>
+                                <select id="stock-product" required>
+                                    <option value="">Select product</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="stock-type">Transaction Type</label>
+                                <select id="stock-type" required>
+                                    <option value="">Select transaction</option>
+                                    <option value="in">Stock In</option>
+                                    <option value="out">Stock Out</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="stock-quantity">Quantity</label>
+                                <input
+                                    type="number"
+                                    id="stock-quantity"
+                                    min="1"
+                                    step="1"
+                                    placeholder="Enter quantity"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="stock-note">Note</label>
+                                <input
+                                    type="text"
+                                    id="stock-note"
+                                    placeholder="Optional note"
+                                >
+                            </div>
+
+                        </div>
+
+                        <div class="stock-form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                Save Adjustment
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary"
+                                id="cancel-stock-form"
+                            >
+                                Cancel
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <div class="inventory-panel">
+
+                    <div class="inventory-heading">
+                        <div>
+                            <h3>Stock History</h3>
+                            <p>Recent inventory transactions.</p>
+                        </div>
+                    </div>
+
+                    <div class="inventory-table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Product</th>
+                                    <th>Type</th>
+                                    <th>Quantity</th>
+                                    <th>Note</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="stock-history-body"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="history-empty-state" class="empty-state hidden">
+                        <h3>No stock history</h3>
+                        <p>Stock transactions will appear here.</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="../js/data/products.js"></script>
+    <script src="../js/pages/mono-activity-logger.js"></script>
+    <script src="../js/pages/admin-inventory.js"></script>
+    <script src="../js/pages/admin-sidebar-profile.js"></script>
+
+</body>
+</html>

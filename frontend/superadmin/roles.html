@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roles & Permissions | MONO</title>
+    <link rel="stylesheet" href="../css/super-admin-roles.css">
+</head>
+<body>
+
+    <aside class="super-sidebar">
+        <a href="dashboard.html" class="brand">MONO.<span>SUPER</span></a>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="admins.html">Admin Management</a>
+            <a href="users.html">User Management</a>
+            <a href="roles.html" class="active">Roles & Permissions</a>
+            <a href="activity-logs.html">Activity Logs</a>
+            <a href="settings.html">System Settings</a>
+            <a href="reports.html">System Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-label">STORE</div>
+            <a href="../index.html" class="store-link">Back to Store</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="topbar-label">MONO / SUPER ADMIN</p>
+                <h2>Roles & Permissions</h2>
+            </div>
+
+            <div class="admin-profile">
+                <div class="profile-avatar">SA</div>
+                <div>
+                    <strong>Super Admin</strong>
+                    <span>System Administrator</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="page-heading">
+            <div>
+                <h1>Access Control</h1>
+                <p>Manage roles and define what each role can access.</p>
+            </div>
+        </section>
+
+        <!-- ROLE SUMMARY -->
+
+        <section class="role-summary-grid">
+
+            <article class="role-card">
+                <div class="role-card-header">
+                    <div class="role-avatar">SA</div>
+                    <span class="role-tag">Full Access</span>
+                </div>
+                <h3>Super Admin</h3>
+                <p>Complete access to all system modules and configurations.</p>
+                <strong id="super-admin-permissions">0 Permissions</strong>
+            </article>
+
+            <article class="role-card">
+                <div class="role-card-header">
+                    <div class="role-avatar">A</div>
+                    <span class="role-tag">Operations</span>
+                </div>
+                <h3>Admin</h3>
+                <p>Manages store operations, products, inventory, and orders.</p>
+                <strong id="admin-permissions">0 Permissions</strong>
+            </article>
+
+            <article class="role-card">
+                <div class="role-card-header">
+                    <div class="role-avatar">C</div>
+                    <span class="role-tag">Customer</span>
+                </div>
+                <h3>Customer</h3>
+                <p>Access to shopping features and personal order information.</p>
+                <strong id="customer-permissions">0 Permissions</strong>
+            </article>
+
+        </section>
+
+        <!-- PERMISSION MATRIX -->
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Permission Matrix</h3>
+                    <p>Configure module access for each role.</p>
+                </div>
+
+                <button class="primary-button" id="save-permissions">
+                    Save Changes
+                </button>
+            </div>
+
+            <div class="permission-legend">
+                <span><strong>View</strong> Read module information</span>
+                <span><strong>Create</strong> Add new records</span>
+                <span><strong>Edit</strong> Modify existing records</span>
+                <span><strong>Delete</strong> Remove records</span>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            <th>Role</th>
+                            <th>View</th>
+                            <th>Create</th>
+                            <th>Edit</th>
+                            <th>Delete</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="permission-table-body">
+                    </tbody>
+                </table>
+
+            </div>
+
+            <div class="permission-note">
+                Super Admin permissions are protected and cannot be modified here.
+                Create, Edit, and Delete require View permission.
+            </div>
+
+        </section>
+
+        <footer class="page-footer">
+            MONO E-Commerce System &copy; 2026
+        </footer>
+
+    </main>
+
+    <script src="../js/pages/super-admin-roles.js"></script>
+    <script src="../js/pages/mono-activity-logger.js"></script>
+
+</body>
+</html>

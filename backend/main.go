@@ -34,6 +34,7 @@ func main() {
 	}
 
 	router := gin.Default()
+	router.Use(corsMiddleware())
 
 	router.GET("/", func(c *gin.Context) {
 		c.JSON(200, gin.H{
@@ -66,7 +67,12 @@ func main() {
 	})
 
 	registerAuthRoutes(router, db)
+	registerRecovery(router, db)
+	profile := router.Group("/api/profile", requireAuth(db), requireRole("pelanggan"))
+	profile.GET("", customerProfileHandler(db))
+	profile.PUT("", customerProfileHandler(db))
 	registerProdukRoutes(router, db)
+	registerDashboardRoutes(router, db)
 	registerPelangganRoutes(router, db)
 	registerPenjualanRoutes(router, db)
 	registerCheckoutRoutes(router, db)

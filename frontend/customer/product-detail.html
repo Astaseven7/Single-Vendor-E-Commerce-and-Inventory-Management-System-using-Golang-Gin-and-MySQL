@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Product Detail | MONO</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/product-detail.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="site-header">
+        <div class="header-inner">
+
+            <a href="../index.html" class="brand">MONO.</a>
+
+            <nav class="header-nav">
+                <a href="../index.html">Home</a>
+                <a href="products.html" class="active">Products</a>
+                <a href="orders.html">My Orders</a>
+            </nav>
+
+            <div class="header-actions" id="header-actions"></div>
+                <a href="cart.html" class="btn btn-secondary">Cart</a>
+                <a href="login.html" class="btn btn-primary">Login</a>
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="page-wrapper">
+
+        <!-- BREADCRUMB -->
+
+        <div class="breadcrumb">
+            <a href="../index.html">Home</a>
+            <span>/</span>
+            <a href="products.html">Products</a>
+            <span>/</span>
+            <span>Product Detail</span>
+        </div>
+
+
+        <!-- PRODUCT DETAIL -->
+
+        <section class="product-detail" id="product-detail">
+
+            <div class="product-loading">
+                Loading product...
+            </div>
+
+        </section>
+
+
+        <!-- RELATED PRODUCTS -->
+
+        <section class="related-section">
+
+            <div class="related-heading">
+                <div>
+                    <span class="section-eyebrow">DISCOVER MORE</span>
+                    <h2>You May Also Like</h2>
+                </div>
+
+                <a href="products.html" class="view-all-link">
+                    View All Products
+                </a>
+            </div>
+
+            <div class="related-products" id="related-products"></div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+
+            <div>
+                <a href="../index.html" class="brand">MONO.</a>
+                <p>Modern shopping for everyday living.</p>
+            </div>
+
+            <p>© 2026 MONO. All rights reserved.</p>
+
+        </div>
+    </footer>
+
+
+    <!-- SCRIPTS -->
+
+    <script src="../js/data/products.js"></script>
+    <script src="../js/pages/product-detail.js"></script>
+    <script src="../js/pages/customer-session.js"></script>
+
+</body>
+</html>

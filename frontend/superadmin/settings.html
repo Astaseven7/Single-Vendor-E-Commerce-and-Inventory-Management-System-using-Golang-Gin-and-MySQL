@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Settings | MONO</title>
+    <link rel="stylesheet" href="../css/super-admin-settings.css">
+</head>
+<body>
+
+    <aside class="super-sidebar">
+        <a href="dashboard.html" class="brand">MONO.<span>SUPER</span></a>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="admins.html">Admin Management</a>
+            <a href="users.html">User Management</a>
+            <a href="roles.html">Roles & Permissions</a>
+            <a href="activity-logs.html">Activity Logs</a>
+            <a href="settings.html" class="active">System Settings</a>
+            <a href="reports.html">System Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-label">STORE</div>
+            <a href="../index.html" class="store-link">Back to Store</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="topbar-label">MONO / SUPER ADMIN</p>
+                <h2>System Settings</h2>
+            </div>
+
+            <div class="admin-profile">
+                <div class="profile-avatar">SA</div>
+                <div>
+                    <strong>Super Admin</strong>
+                    <span>System Administrator</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="page-heading">
+            <div>
+                <h1>System Configuration</h1>
+                <p>Manage your store information and system preferences.</p>
+            </div>
+        </section>
+
+        <form id="settings-form">
+
+            <!-- STORE INFORMATION -->
+
+            <section class="settings-panel">
+
+                <div class="panel-heading">
+                    <div class="panel-icon">01</div>
+                    <div>
+                        <h3>Store Information</h3>
+                        <p>Basic information about your MONO store.</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="store-name">Store Name</label>
+                        <input type="text" id="store-name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="store-email">Store Email</label>
+                        <input type="email" id="store-email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="store-phone">Phone Number</label>
+                        <input type="tel" id="store-phone">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="store-address">Store Address</label>
+                        <input type="text" id="store-address">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="store-description">Store Description</label>
+                        <textarea id="store-description" rows="3"></textarea>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- REGIONAL SETTINGS -->
+
+            <section class="settings-panel">
+
+                <div class="panel-heading">
+                    <div class="panel-icon">02</div>
+                    <div>
+                        <h3>Regional Settings</h3>
+                        <p>Configure the currency and timezone used by the store.</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="store-currency">Currency</label>
+                        <select id="store-currency">
+                            <option value="IDR">Indonesian Rupiah (IDR)</option>
+                            <option value="USD">US Dollar (USD)</option>
+                            <option value="SGD">Singapore Dollar (SGD)</option>
+                            <option value="MYR">Malaysian Ringgit (MYR)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="store-timezone">Timezone</label>
+                        <select id="store-timezone">
+                            <option value="Asia/Jakarta">WIB - Jakarta</option>
+                            <option value="Asia/Makassar">WITA - Makassar</option>
+                            <option value="Asia/Jayapura">WIT - Jayapura</option>
+                            <option value="UTC">UTC</option>
+                        </select>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- STORE PREFERENCES -->
+
+            <section class="settings-panel">
+
+                <div class="panel-heading">
+                    <div class="panel-icon">03</div>
+                    <div>
+                        <h3>Store Preferences</h3>
+                        <p>Control the operational status and store announcement.</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="store-status">Store Status</label>
+                        <select id="store-status">
+                            <option value="open">Open</option>
+                            <option value="maintenance">Maintenance</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="store-announcement">Store Announcement</label>
+                        <input
+                            type="text"
+                            id="store-announcement"
+                            placeholder="Enter an announcement..."
+                        >
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- SYSTEM INFORMATION -->
+
+            <section class="settings-panel">
+
+                <div class="panel-heading">
+                    <div class="panel-icon">04</div>
+                    <div>
+                        <h3>System Information</h3>
+                        <p>Information about the current MONO system.</p>
+                    </div>
+                </div>
+
+                <div class="system-info-grid">
+
+                    <div class="system-info-item">
+                        <span>Application Name</span>
+                        <strong>MONO E-Commerce</strong>
+                    </div>
+
+                    <div class="system-info-item">
+                        <span>Application Version</span>
+                        <strong>1.0.0</strong>
+                    </div>
+
+                    <div class="system-info-item">
+                        <span>Configuration Storage</span>
+                        <strong>Browser Local Storage</strong>
+                    </div>
+
+                    <div class="system-info-item">
+                        <span>Environment</span>
+                        <strong>Development</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ACTIONS -->
+
+            <div class="settings-actions">
+                <button type="button" class="reset-button" id="reset-settings">
+                    Reset to Default
+                </button>
+
+                <button type="submit" class="save-button">
+                    Save Settings
+                </button>
+            </div>
+
+            <p id="settings-message" class="settings-message"></p>
+
+        </form>
+
+        <footer class="page-footer">
+            MONO E-Commerce System &copy; 2026
+        </footer>
+
+    </main>
+
+    <script src="../js/pages/super-admin-settings.js"></script>
+    <script src="../js/pages/mono-activity-logger.js"></script>
+
+</body>
+</html>

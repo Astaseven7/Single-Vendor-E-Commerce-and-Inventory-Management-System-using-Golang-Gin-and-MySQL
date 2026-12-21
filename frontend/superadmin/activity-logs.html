@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Logs | MONO</title>
+    <link rel="stylesheet" href="../css/super-admin-activity-logs.css">
+</head>
+<body>
+
+    <aside class="super-sidebar">
+        <a href="dashboard.html" class="brand">MONO.<span>SUPER</span></a>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="admins.html">Admin Management</a>
+            <a href="users.html">User Management</a>
+            <a href="roles.html">Roles & Permissions</a>
+            <a href="activity-logs.html" class="active">Activity Logs</a>
+            <a href="settings.html">System Settings</a>
+            <a href="reports.html">System Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-label">STORE</div>
+            <a href="../index.html" class="store-link">Back to Store</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="topbar-label">MONO / SUPER ADMIN</p>
+                <h2>Activity Logs</h2>
+            </div>
+
+            <div class="admin-profile">
+                <div class="profile-avatar">SA</div>
+                <div>
+                    <strong>Super Admin</strong>
+                    <span>System Administrator</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="page-heading">
+            <div>
+                <h1>System Activity</h1>
+                <p>Monitor and review activities recorded across MONO.</p>
+            </div>
+
+            <button class="danger-button" id="clear-logs">
+                Clear All Logs
+            </button>
+        </section>
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <span>Total Activities</span>
+                <h2 id="total-activities">0</h2>
+                <p>All recorded activities</p>
+            </article>
+
+            <article class="stat-card">
+                <span>Today's Activities</span>
+                <h2 id="today-activities">0</h2>
+                <p>Activities recorded today</p>
+            </article>
+
+            <article class="stat-card">
+                <span>Admin Activities</span>
+                <h2 id="admin-activities">0</h2>
+                <p>Activities performed by admins</p>
+            </article>
+
+            <article class="stat-card">
+                <span>System Events</span>
+                <h2 id="system-activities">0</h2>
+                <p>Automated system activities</p>
+            </article>
+
+        </section>
+
+        <!-- ACTIVITY TABLE -->
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Activity History</h3>
+                    <p>Review recorded system events and user actions.</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+
+                <input
+                    type="text"
+                    id="search-log"
+                    placeholder="Search activity or actor..."
+                >
+
+                <select id="module-filter">
+                    <option value="all">All Modules</option>
+                    <option value="Products">Products</option>
+                    <option value="Categories">Categories</option>
+                    <option value="Inventory">Inventory</option>
+                    <option value="Orders">Orders</option>
+                    <option value="Customers">Customers</option>
+                    <option value="Suppliers">Suppliers</option>
+                    <option value="Admins">Admins</option>
+                    <option value="Users">Users</option>
+                    <option value="Roles">Roles</option>
+                    <option value="Settings">Settings</option>
+                    <option value="System">System</option>
+                </select>
+
+                <select id="type-filter">
+                    <option value="all">All Types</option>
+                    <option value="Create">Create</option>
+                    <option value="Update">Update</option>
+                    <option value="Delete">Delete</option>
+                    <option value="Status">Status</option>
+                    <option value="System">System</option>
+                </select>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Activity</th>
+                            <th>Actor</th>
+                            <th>Module</th>
+                            <th>Type</th>
+                            <th>Date & Time</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="activity-table-body">
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                No activity logs found.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer class="page-footer">
+            MONO E-Commerce System &copy; 2026
+        </footer>
+
+    </main>
+
+    <script src="../js/pages/mono-activity-logger.js"></script>
+    <script src="../js/pages/super-admin-activity-logs.js"></script>
+
+</body>
+</html>

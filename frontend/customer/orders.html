@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | MONO.</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/orders.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../index.html" class="brand">MONO.</a>
+
+            <nav class="header-nav">
+                <a href="../index.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="orders.html">My Orders</a>
+            </nav>
+
+            <div class="header-actions" id="header-actions"></div>
+                <a href="cart.html" class="btn btn-secondary">Cart</a>
+                <a href="profile.html" class="btn btn-primary">My Account</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-wrapper">
+
+        <section class="orders-heading">
+            <span class="section-label">CUSTOMER ACCOUNT</span>
+            <h1>My Orders</h1>
+            <p>Track and manage your recent purchases.</p>
+        </section>
+
+        <section class="orders-container">
+
+            <div class="orders-toolbar">
+                <h2>Order History</h2>
+
+                <select id="order-filter">
+                    <option value="all">All Orders</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Processing">Processing</option>
+                    <option value="Shipped">Shipped</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+
+            <div id="orders-list"></div>
+
+            <div class="orders-empty" id="orders-empty" hidden>
+                <h2>No orders found</h2>
+                <p>Your order history will appear here.</p>
+                <a href="products.html" class="btn btn-primary">
+                    Start Shopping
+                </a>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div>
+                <a href="../index.html" class="brand">MONO.</a>
+                <p>Modern shopping for everyday living.</p>
+            </div>
+
+            <p>© 2026 MONO. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/data/products.js"></script>
+    <script src="../js/pages/mono-activity-logger.js"></script>
+    <script src="../js/pages/orders.js"></script>
+    <script src="../js/pages/customer-session.js"></script>
+
+</body>
+</html>

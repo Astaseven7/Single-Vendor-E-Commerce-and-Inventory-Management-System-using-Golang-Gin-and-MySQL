@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management | MONO</title>
+    <link rel="stylesheet" href="../css/super-admin-users.css">
+</head>
+<body>
+
+    <aside class="super-sidebar">
+        <a href="dashboard.html" class="brand">MONO.<span>SUPER</span></a>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="admins.html">Admin Management</a>
+            <a href="users.html" class="active">User Management</a>
+            <a href="roles.html">Roles & Permissions</a>
+            <a href="activity-logs.html">Activity Logs</a>
+            <a href="settings.html">System Settings</a>
+            <a href="reports.html">System Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-label">STORE</div>
+            <a href="../index.html" class="store-link">Back to Store</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="topbar-label">MONO / SUPER ADMIN</p>
+                <h2>User Management</h2>
+            </div>
+
+            <div class="admin-profile">
+                <div class="profile-avatar">SA</div>
+                <div>
+                    <strong>Super Admin</strong>
+                    <span>System Administrator</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="page-heading">
+            <div>
+                <h1>Manage Customers</h1>
+                <p>View customer information and monitor purchasing activity.</p>
+            </div>
+        </section>
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <span>Total Customers</span>
+                <h2 id="total-customers">0</h2>
+                <p>Unique customer records</p>
+            </article>
+
+            <article class="stat-card">
+                <span>Customers with Orders</span>
+                <h2 id="customers-with-orders">0</h2>
+                <p>Customers who have purchased</p>
+            </article>
+
+            <article class="stat-card">
+                <span>Total Customer Orders</span>
+                <h2 id="total-customer-orders">0</h2>
+                <p>All recorded transactions</p>
+            </article>
+
+            <article class="stat-card">
+                <span>Total Revenue</span>
+                <h2 id="total-revenue">Rp 0</h2>
+                <p>Excluding cancelled orders</p>
+            </article>
+
+        </section>
+
+        <!-- CUSTOMER TABLE -->
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Customer Directory</h3>
+                    <p>Customer information collected from store activity.</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+
+                <input
+                    type="text"
+                    id="search-user"
+                    placeholder="Search name, email, or phone..."
+                >
+
+                <select id="activity-filter">
+                    <option value="all">All Customers</option>
+                    <option value="with-orders">With Orders</option>
+                    <option value="without-orders">Without Orders</option>
+                </select>
+
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Total Orders</th>
+                            <th>Total Spent</th>
+                            <th>Last Order</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="user-table-body">
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                No customer records found.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <footer class="page-footer">
+            MONO E-Commerce System &copy; 2026
+        </footer>
+
+    </main>
+
+    <!-- CUSTOMER DETAIL MODAL -->
+
+    <div class="modal-overlay" id="user-modal">
+
+        <div class="modal">
+
+            <div class="modal-header">
+                <div>
+                    <h3>Customer Details</h3>
+                    <p>Customer profile and purchase history.</p>
+                </div>
+
+                <button class="close-button" id="close-modal">&times;</button>
+            </div>
+
+            <div class="customer-information">
+
+                <div class="customer-avatar" id="detail-avatar">U</div>
+
+                <div>
+                    <h2 id="detail-name">Customer Name</h2>
+                    <span class="customer-role">Customer</span>
+                </div>
+
+            </div>
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <span>Email Address</span>
+                    <strong id="detail-email">-</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Phone Number</span>
+                    <strong id="detail-phone">-</strong>
+                </div>
+
+                <div class="detail-item full">
+                    <span>Address</span>
+                    <strong id="detail-address">-</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>City</span>
+                    <strong id="detail-city">-</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Postal Code</span>
+                    <strong id="detail-postal">-</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Total Orders</span>
+                    <strong id="detail-orders">0</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Total Spent</span>
+                    <strong id="detail-spent">Rp 0</strong>
+                </div>
+
+            </div>
+
+            <div class="history-section">
+                <h4>Order History</h4>
+
+                <div class="history-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Date</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="customer-order-history">
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    No orders found.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="../js/pages/super-admin-users.js"></script>
+    <script src="../js/pages/mono-activity-logger.js"></script>
+
+</body>
+</html>

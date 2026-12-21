@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Dashboard | MONO</title>
+    <link rel="stylesheet" href="../css/super-admin-dashboard.css">
+</head>
+<body>
+
+    <aside class="super-sidebar">
+        <a href="dashboard.html" class="brand">MONO.<span>SUPER</span></a>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="active">Dashboard</a>
+            <a href="admins.html">Admin Management</a>
+            <a href="users.html">User Management</a>
+            <a href="roles.html">Roles & Permissions</a>
+            <a href="activity-logs.html">Activity Logs</a>
+            <a href="settings.html">System Settings</a>
+            <a href="reports.html">System Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-label">STORE</div>
+            <a href="../index.html" class="store-link">Back to Store</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="topbar-label">MONO / SUPER ADMIN</p>
+                <h2>Dashboard</h2>
+            </div>
+
+            <div class="admin-profile">
+                <div class="profile-avatar">SA</div>
+                <div>
+                    <strong>Super Admin</strong>
+                    <span>System Administrator</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <h1>System Overview</h1>
+                <p>Monitor and manage your entire MONO e-commerce system.</p>
+            </div>
+            <span class="date-display" id="current-date">--</span>
+        </section>
+
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <div class="stat-heading">
+                    <span>Total Products</span>
+                    <span class="stat-icon">P</span>
+                </div>
+                <h2 id="total-products">0</h2>
+                <p>Products registered</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-heading">
+                    <span>Total Orders</span>
+                    <span class="stat-icon">O</span>
+                </div>
+                <h2 id="total-orders">0</h2>
+                <p>Orders received</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-heading">
+                    <span>Total Customers</span>
+                    <span class="stat-icon">C</span>
+                </div>
+                <h2 id="total-customers">0</h2>
+                <p>Unique customers</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-heading">
+                    <span>Total Admins</span>
+                    <span class="stat-icon">A</span>
+                </div>
+                <h2 id="total-admins">0</h2>
+                <p>Registered administrators</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-heading">
+                    <span>Total Revenue</span>
+                    <span class="stat-icon">R</span>
+                </div>
+                <h2 id="total-revenue">Rp 0</h2>
+                <p>Revenue excluding cancelled orders</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-heading">
+                    <span>Inventory Stock</span>
+                    <span class="stat-icon">I</span>
+                </div>
+                <h2 id="total-stock">0</h2>
+                <p>Total available stock units</p>
+            </article>
+
+        </section>
+
+        <section class="dashboard-grid">
+
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Recent Orders</h3>
+                        <p>Latest transactions in the store</p>
+                    </div>
+                    <a href="../admin/orders.html">View Orders</a>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-orders">
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    No orders available.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <article class="panel system-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>System Summary</h3>
+                        <p>Current system information</p>
+                    </div>
+                </div>
+
+                <div class="summary-item">
+                    <span>Categories</span>
+                    <strong id="total-categories">0</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Suppliers</span>
+                    <strong id="total-suppliers">0</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Pending Orders</span>
+                    <strong id="pending-orders">0</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Low Stock Products</span>
+                    <strong id="low-stock">0</strong>
+                </div>
+
+                <div class="summary-item">
+                    <span>Out of Stock</span>
+                    <strong id="out-of-stock">0</strong>
+                </div>
+            </article>
+
+        </section>
+
+        <footer class="page-footer">
+            MONO E-Commerce System &copy; 2026
+        </footer>
+
+    </main>
+
+    <script src="../js/data/products.js"></script>
+    <script src="../js/pages/super-admin-dashboard.js"></script>
+    <script src="../js/pages/mono-activity-logger.js"></script>
+
+</body>
+</html>

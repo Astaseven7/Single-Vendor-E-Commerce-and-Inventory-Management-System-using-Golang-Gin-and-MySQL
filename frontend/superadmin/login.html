@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Login | MONO</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/super-admin-login.css">
+</head>
+<body>
+
+    <main class="super-admin-login-page">
+
+        <section class="login-brand">
+            <h1>MONO</h1>
+            <p>Management System</p>
+        </section>
+
+        <section class="login-container">
+
+            <div class="login-heading">
+                <span class="login-label">SUPER ADMINISTRATOR</span>
+                <h2>Welcome Back</h2>
+                <p>Sign in to access the system control panel.</p>
+            </div>
+
+            <form id="super-admin-login-form">
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+
+                <div class="login-options">
+                    <label class="remember-option">
+                        <input type="checkbox" id="remember-me">
+                        <span>Remember me</span>
+                    </label>
+
+                    <a href="#" id="forgot-password">Forgot password?</a>
+                </div>
+
+                <p id="login-message" class="login-message"></p>
+
+                <button type="submit" id="login-button">
+                    Sign In
+                </button>
+
+            </form>
+
+            <div class="login-footer">
+                <p>Restricted access. Authorized personnel only.</p>
+            </div>
+
+        </section>
+
+        <footer class="page-footer">
+            <p>© 2026 MONO. All rights reserved.</p>
+        </footer>
+
+    </main>
+
+    <script src="../js/pages/super-admin-login.js"></script>
+</body>
+</html>

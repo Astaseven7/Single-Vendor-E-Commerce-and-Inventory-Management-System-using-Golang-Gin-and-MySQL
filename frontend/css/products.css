@@ -1,0 +1,131 @@
+.catalog-heading {
+    margin-bottom: 36px;
+}
+
+.catalog-heading h1 {
+    font-size: var(--text-3xl);
+    letter-spacing: -2px;
+    font-weight: 800;
+}
+
+.catalog-heading p {
+    color: var(--text-muted);
+    margin-top: 8px;
+}
+
+.catalog-toolbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.search-box {
+    flex: 1;
+    max-width: 420px;
+}
+
+.filter-group {
+    display: flex;
+    gap: 12px;
+}
+
+.filter-group select {
+    min-width: 170px;
+}
+
+.catalog-result {
+    margin-bottom: 20px;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px 20px;
+}
+
+.catalog-product {
+    min-width: 0;
+    transition: var(--transition);
+}
+
+.catalog-product:hover {
+    transform: translateY(-4px);
+}
+
+.catalog-product-image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: var(--surface);
+    overflow: hidden;
+}
+
+.catalog-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.catalog-product:hover img {
+    transform: scale(1.05);
+}
+
+.catalog-product-info {
+    padding-top: 13px;
+}
+
+.catalog-product-info span {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+}
+
+.catalog-product-info h3 {
+    font-size: var(--text-base);
+    margin: 5px 0;
+    font-weight: 600;
+}
+
+.catalog-product-price {
+    font-weight: 700;
+    font-size: var(--text-sm);
+    margin-bottom: 12px;
+}
+
+.catalog-product-info a {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    border-bottom: 1px solid var(--primary);
+    padding-bottom: 3px;
+}
+
+.empty-state {
+    padding: 70px 20px;
+}
+
+@media (max-width: 900px) {
+    .catalog-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .catalog-toolbar {
+        flex-direction: column;
+    }
+
+    .search-box {
+        max-width: none;
+    }
+
+    .filter-group {
+        flex-direction: column;
+    }
+
+    .catalog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 12px;
+    }
+}

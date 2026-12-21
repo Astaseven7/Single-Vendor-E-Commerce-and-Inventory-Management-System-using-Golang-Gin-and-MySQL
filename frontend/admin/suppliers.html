@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplier Management | MONO.ADMIN</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/admin-dashboard.css">
+    <link rel="stylesheet" href="../css/admin-suppliers.css">
+</head>
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <a href="dashboard.html" class="admin-brand">
+                MONO.<span>ADMIN</span>
+            </a>
+
+            <!-- ADMIN PROFILE -->
+            <div class="admin-sidebar-profile">
+                <a href="profile.html" class="sidebar-profile">
+
+                    <div class="sidebar-profile-avatar" id="sidebar-admin-avatar">
+                        A
+                    </div>
+
+                    <div class="sidebar-profile-info">
+                        <span id="sidebar-admin-name">Administrator</span>
+                        <small>Admin Profile</small>
+                    </div>
+
+                    <span class="sidebar-profile-arrow">›</span>
+
+                </a>
+            </div>
+
+            <!-- MAIN MENU -->
+            <div class="sidebar-label">MAIN MENU</div>
+
+            <nav class="admin-nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="products.html">Products</a>
+                <a href="categories.html">Categories</a>
+                <a href="inventory.html">Inventory</a>
+                <a href="orders.html">Orders</a>
+                <a href="customers.html">Customers</a>
+                <a href="suppliers.html" class="active">Suppliers</a>
+                <a href="reports.html">Reports</a>
+            </nav>
+
+            <!-- SIDEBAR BOTTOM -->
+            <div class="admin-sidebar-bottom">
+                <a href="../index.html">Back to Store</a>
+                <a href="login.html">Logout</a>
+            </div>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <h2>Supplier Management</h2>
+                    <p>Manage your business suppliers and contacts.</p>
+                </div>
+            </header>
+
+            <section class="admin-content">
+
+                <div class="supplier-stats">
+
+                    <div class="supplier-stat-card">
+                        <span>Total Suppliers</span>
+                        <h2 id="total-suppliers">0</h2>
+                    </div>
+
+                    <div class="supplier-stat-card">
+                        <span>Active Suppliers</span>
+                        <h2 id="active-suppliers">0</h2>
+                    </div>
+
+                    <div class="supplier-stat-card">
+                        <span>Inactive Suppliers</span>
+                        <h2 id="inactive-suppliers">0</h2>
+                    </div>
+
+                </div>
+
+                <div class="supplier-panel">
+
+                    <div class="supplier-panel-heading">
+                        <div>
+                            <h3>All Suppliers</h3>
+                            <p>Manage your supplier records.</p>
+                        </div>
+
+                        <button class="btn btn-primary" id="add-supplier-btn">
+                            + Add Supplier
+                        </button>
+                    </div>
+
+                    <div class="supplier-toolbar">
+
+                        <input
+                            type="search"
+                            id="supplier-search"
+                            placeholder="Search supplier..."
+                        >
+
+                        <select id="supplier-status-filter">
+                            <option value="all">All Status</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+
+                    </div>
+
+                    <div class="supplier-table-wrapper">
+                        <table class="admin-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Company</th>
+                                    <th>Contact Person</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="supplier-table-body"></tbody>
+
+                        </table>
+                    </div>
+
+                    <div id="supplier-empty-state" class="empty-state hidden">
+                        <h3>No suppliers found</h3>
+                        <p>Add your first supplier to get started.</p>
+                    </div>
+
+                </div>
+
+                <div class="supplier-panel supplier-form-panel hidden" id="supplier-form-panel">
+
+                    <div class="supplier-panel-heading">
+                        <div>
+                            <h3 id="supplier-form-title">Add New Supplier</h3>
+                            <p>Enter supplier information below.</p>
+                        </div>
+                    </div>
+
+                    <form id="supplier-form">
+
+                        <input type="hidden" id="supplier-id">
+
+                        <div class="supplier-form-grid">
+
+                            <div class="form-group">
+                                <label for="supplier-company">Company Name</label>
+                                <input
+                                    type="text"
+                                    id="supplier-company"
+                                    placeholder="Enter company name"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="supplier-contact">Contact Person</label>
+                                <input
+                                    type="text"
+                                    id="supplier-contact"
+                                    placeholder="Enter contact person"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="supplier-email">Email</label>
+                                <input
+                                    type="email"
+                                    id="supplier-email"
+                                    placeholder="Enter email address"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="supplier-phone">Phone Number</label>
+                                <input
+                                    type="tel"
+                                    id="supplier-phone"
+                                    placeholder="Enter phone number"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="supplier-address">Address</label>
+                                <input
+                                    type="text"
+                                    id="supplier-address"
+                                    placeholder="Enter supplier address"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="supplier-status">Status</label>
+                                <select id="supplier-status">
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="supplier-form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                Save Supplier
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary"
+                                id="cancel-supplier-btn"
+                            >
+                                Cancel
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="../js/pages/admin-suppliers.js"></script>
+    <script src="../js/pages/mono-activity-logger.js"></script>
+    <script src="../js/pages/admin-sidebar-profile.js"></script>
+
+</body>
+</html>

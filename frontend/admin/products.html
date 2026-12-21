@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management | MONO.ADMIN</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/admin-dashboard.css">
+    <link rel="stylesheet" href="../css/admin-products.css">
+</head>
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <a href="dashboard.html" class="admin-brand">
+                MONO.<span>ADMIN</span>
+            </a>
+
+            <div class="admin-sidebar-profile">
+                <a href="profile.html" class="sidebar-profile">
+
+                    <div class="sidebar-profile-avatar" id="sidebar-admin-avatar">
+                        A
+                    </div>
+
+                    <div class="sidebar-profile-info">
+                        <span id="sidebar-admin-name">Administrator</span>
+                        <small>Admin Profile</small>
+                    </div>
+
+                    <span class="sidebar-profile-arrow">›</span>
+
+                </a>
+            </div>
+
+            <div class="sidebar-label">MAIN MENU</div>
+
+            <nav class="admin-nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="products.html" class="active">Products</a>
+                <a href="categories.html">Categories</a>
+                <a href="inventory.html">Inventory</a>
+                <a href="orders.html">Orders</a>
+                <a href="customers.html">Customers</a>
+                <a href="suppliers.html">Suppliers</a>
+                <a href="reports.html">Reports</a>
+            </nav>
+
+            <div class="admin-sidebar-bottom">
+                <a href="../index.html">Back to Store</a>
+                <a href="login.html">Logout</a>
+            </div>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <h2>Product Management</h2>
+                    <p>Manage your store catalog.</p>
+                </div>
+            </header>
+
+            <section class="admin-content">
+
+                <div class="product-management-heading">
+                    <div>
+                        <h2>Products</h2>
+                        <p>Manage product information, pricing, and stock.</p>
+                    </div>
+
+                    <button class="btn btn-primary" id="add-product-btn">
+                        + Add Product
+                    </button>
+                </div>
+
+                <!-- PRODUCT FORM -->
+
+                <section class="product-form-panel" id="product-form-panel" hidden>
+
+                    <div class="product-form-heading">
+                        <div>
+                            <h2 id="form-title">Add New Product</h2>
+                            <p>Enter the product information below.</p>
+                        </div>
+
+                        <button
+                            type="button"
+                            id="close-form-btn"
+                            class="close-form-btn"
+                        >
+                            ×
+                        </button>
+                    </div>
+
+                    <form id="product-form">
+
+                        <input type="hidden" id="product-id">
+
+                        <div class="product-form-grid">
+
+                            <div class="form-group">
+                                <label for="product-name">Product Name</label>
+                                <input type="text" id="product-name" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="product-category">Category</label>
+                                <select id="product-category" required>
+                                    <option value="">Select a category</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="product-price">Price (IDR)</label>
+                                <input
+                                    type="number"
+                                    id="product-price"
+                                    min="1"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="product-stock">Stock</label>
+                                <input
+                                    type="number"
+                                    id="product-stock"
+                                    min="0"
+                                    required
+                                >
+                            </div>
+
+                            <!-- PRODUCT IMAGE UPLOAD -->
+
+                            <div class="form-group full-width product-image-upload">
+
+                                <label for="product-image-file">
+                                    Product Image
+                                </label>
+
+                                <div class="image-upload-area">
+
+                                    <input
+                                        type="file"
+                                        id="product-image-file"
+                                        accept="image/png, image/jpeg, image/webp"
+                                    >
+
+                                    <p>Choose an image from your device</p>
+                                    <small>Supported formats: JPG, PNG, WEBP</small>
+
+                                </div>
+
+                                <div
+                                    class="image-preview-container"
+                                    id="image-preview-container"
+                                    hidden
+                                >
+
+                                    <img
+                                        src=""
+                                        alt="Product Preview"
+                                        id="product-image-preview"
+                                    >
+
+                                    <p>Image Preview</p>
+
+                                    <button
+                                        type="button"
+                                        id="remove-product-image"
+                                        class="btn btn-secondary"
+                                    >
+                                        Remove Image
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label for="product-description">
+                                    Description
+                                </label>
+
+                                <textarea
+                                    id="product-description"
+                                    rows="4"
+                                    required
+                                ></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="product-form-actions">
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary"
+                                id="cancel-form-btn"
+                            >
+                                Cancel
+                            </button>
+
+                            <button type="submit" class="btn btn-primary">
+                                Save Product
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+                <!-- PRODUCT LIST -->
+
+                <section class="product-list-panel">
+
+                    <div class="product-list-toolbar">
+
+                        <div>
+                            <h2>Product List</h2>
+                            <p>
+                                <span id="product-count">0</span>
+                                products found
+                            </p>
+                        </div>
+
+                        <input
+                            type="search"
+                            id="product-search"
+                            placeholder="Search products..."
+                        >
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table class="admin-table product-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="admin-product-list"></tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="dashboard-empty" id="product-empty" hidden>
+                        No products found.
+                    </div>
+
+                </section>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="../js/data/products.js"></script>
+    <script src="../js/pages/mono-activity-logger.js"></script>
+    <script src="../js/pages/admin-category-options.js"></script>
+    <script src="../js/pages/admin-products.js"></script>
+    <script src="../js/pages/admin-sidebar-profile.js"></script>
+
+</body>
+</html>

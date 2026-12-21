@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Category Management | MONO.ADMIN</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/admin-dashboard.css">
+    <link rel="stylesheet" href="../css/admin-categories.css">
+</head>
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <a href="dashboard.html" class="admin-brand">
+                MONO.<span>ADMIN</span>
+            </a>
+
+            <!-- ADMIN PROFILE -->
+            <div class="admin-sidebar-profile">
+                <a href="profile.html" class="sidebar-profile">
+
+                    <div class="sidebar-profile-avatar" id="sidebar-admin-avatar">
+                        A
+                    </div>
+
+                    <div class="sidebar-profile-info">
+                        <span id="sidebar-admin-name">Administrator</span>
+                        <small>Admin Profile</small>
+                    </div>
+
+                    <span class="sidebar-profile-arrow">›</span>
+
+                </a>
+            </div>
+
+            <!-- MAIN MENU -->
+            <div class="sidebar-label">MAIN MENU</div>
+
+            <nav class="admin-nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="products.html">Products</a>
+                <a href="categories.html" class="active">Categories</a>
+                <a href="inventory.html">Inventory</a>
+                <a href="orders.html">Orders</a>
+                <a href="customers.html">Customers</a>
+                <a href="suppliers.html">Suppliers</a>
+                <a href="reports.html">Reports</a>
+            </nav>
+
+            <!-- SIDEBAR BOTTOM -->
+            <div class="admin-sidebar-bottom">
+                <a href="../index.html">Back to Store</a>
+                <a href="login.html">Logout</a>
+            </div>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <h2>Category Management</h2>
+                    <p>Manage your product categories.</p>
+                </div>
+            </header>
+
+            <section class="admin-content">
+
+                <div class="category-summary">
+                    <div>
+                        <span>Total Categories</span>
+                        <h2 id="category-count">0</h2>
+                    </div>
+                </div>
+
+                <div class="category-panel">
+
+                    <div class="category-panel-heading">
+                        <div>
+                            <h3>Categories</h3>
+                            <p>Create and manage product categories.</p>
+                        </div>
+
+                        <button class="btn btn-primary" id="add-category-btn">
+                            + Add Category
+                        </button>
+                    </div>
+
+                    <form id="category-form" class="category-form hidden">
+
+                        <input type="hidden" id="category-id">
+
+                        <div class="form-group">
+                            <label for="category-name">Category Name</label>
+
+                            <input
+                                type="text"
+                                id="category-name"
+                                placeholder="Enter category name"
+                                required
+                            >
+                        </div>
+
+                        <div class="category-form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                Save Category
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary"
+                                id="cancel-category-btn"
+                            >
+                                Cancel
+                            </button>
+                        </div>
+
+                    </form>
+
+                    <div class="category-table-wrapper">
+                        <table class="admin-table">
+
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Category Name</th>
+                                    <th>Products</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="category-table-body"></tbody>
+
+                        </table>
+                    </div>
+
+                    <div id="category-empty-state" class="empty-state hidden">
+                        <h3>No categories found</h3>
+                        <p>Add your first product category.</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="../js/data/products.js"></script>
+    <script src="../js/pages/mono-activity-logger.js"></script>
+    <script src="../js/pages/admin-categories.js"></script>
+    <script src="../js/pages/admin-sidebar-profile.js"></script>
+
+</body>
+</html>

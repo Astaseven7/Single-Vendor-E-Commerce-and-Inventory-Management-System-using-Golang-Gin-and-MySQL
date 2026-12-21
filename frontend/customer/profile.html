@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | MONO.</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/profile.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../index.html" class="brand">MONO.</a>
+
+            <nav class="header-nav">
+                <a href="../index.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="orders.html">My Orders</a>
+            </nav>
+
+            <div class="header-actions" id="header-actions"></div>
+                <a href="cart.html" class="btn btn-secondary">Cart</a>
+                <a href="profile.html" class="btn btn-primary">My Account</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-wrapper">
+
+        <section class="profile-heading">
+            <span class="section-label">CUSTOMER ACCOUNT</span>
+            <h1>My Profile</h1>
+            <p>Manage your personal information and delivery address.</p>
+        </section>
+
+        <form id="profile-form">
+
+            <section class="profile-section">
+                <div class="profile-section-heading">
+                    <div>
+                        <h2>Personal Information</h2>
+                        <p>Your basic customer information.</p>
+                    </div>
+                </div>
+
+                <div class="profile-form-grid">
+
+                    <div class="form-group">
+                        <label for="profile-name">Full Name</label>
+                        <input type="text" id="profile-name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile-email">Email Address</label>
+                        <input type="email" id="profile-email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile-phone">Phone Number</label>
+                        <input type="tel" id="profile-phone" required>
+                    </div>
+
+                </div>
+            </section>
+
+            <section class="profile-section">
+                <div class="profile-section-heading">
+                    <div>
+                        <h2>Delivery Address</h2>
+                        <p>Your primary address for order delivery.</p>
+                    </div>
+                </div>
+
+                <div class="profile-form-grid">
+
+                    <div class="form-group full-width">
+                        <label for="profile-address">Full Address</label>
+                        <textarea id="profile-address" rows="4" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile-city">City</label>
+                        <input type="text" id="profile-city" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile-postal">Postal Code</label>
+                        <input type="text" id="profile-postal" required>
+                    </div>
+
+                </div>
+            </section>
+
+            <div class="profile-actions">
+                <span id="profile-message"></span>
+
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div>
+                <a href="../index.html" class="brand">MONO.</a>
+                <p>Modern shopping for everyday living.</p>
+            </div>
+
+            <p>© 2026 MONO. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/pages/mono-activity-logger.js"></script>
+    <script src="../js/pages/profile.js"></script>
+    <script src="../js/pages/customer-session.js"></script>
+    
+</body>
+</html>

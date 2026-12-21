@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | MONO.</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/checkout.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="../index.html" class="brand">MONO.</a>
+
+            <nav class="header-nav">
+                <a href="../index.html">Home</a>
+                <a href="products.html">Products</a>
+                <a href="cart.html">Cart</a>
+            </nav>
+
+            <div class="header-actions" id="header-actions">
+                <a href="cart.html" class="btn btn-secondary">Back to Cart</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-wrapper">
+
+        <section class="checkout-heading">
+            <span class="section-label">FINAL STEP</span>
+            <h1>Checkout</h1>
+            <p>Complete your shipping and payment information.</p>
+        </section>
+
+        <form id="checkout-form" class="checkout-layout">
+
+            <div class="checkout-main">
+
+                <section class="checkout-section">
+                    <h2>Shipping Information</h2>
+
+                    <div class="form-group">
+                        <label for="customer-name">Full Name</label>
+                        <input type="text" id="customer-name" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customer-email">Email</label>
+                            <input type="email" id="customer-email" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="customer-phone">Phone Number</label>
+                            <input type="tel" id="customer-phone" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customer-address">Full Address</label>
+                        <textarea id="customer-address" rows="4" required></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customer-city">City</label>
+                            <input type="text" id="customer-city" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="customer-postal">Postal Code</label>
+                            <input type="text" id="customer-postal" required>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="checkout-section">
+                    <h2>Payment Method</h2>
+
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="Bank Transfer" required>
+                        <span>
+                            <strong>Bank Transfer</strong>
+                            <small>Manual bank transfer</small>
+                        </span>
+                    </label>
+
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="E-Wallet">
+                        <span>
+                            <strong>E-Wallet</strong>
+                            <small>Digital wallet payment</small>
+                        </span>
+                    </label>
+
+                    <label class="payment-option">
+                        <input type="radio" name="payment" value="Cash on Delivery">
+                        <span>
+                            <strong>Cash on Delivery</strong>
+                            <small>Pay when your order arrives</small>
+                        </span>
+                    </label>
+                </section>
+
+            </div>
+
+            <aside class="checkout-summary">
+                <h2>Order Summary</h2>
+
+                <div id="checkout-items"></div>
+
+                <div class="checkout-divider"></div>
+
+                <div class="checkout-total-row">
+                    <span>Subtotal</span>
+                    <strong id="checkout-subtotal">Rp0</strong>
+                </div>
+
+                <div class="checkout-total-row">
+                    <span>Shipping</span>
+                    <strong id="checkout-shipping">Rp15.000</strong>
+                </div>
+
+                <div class="checkout-grand-total">
+                    <span>Total</span>
+                    <strong id="checkout-total">Rp0</strong>
+                </div>
+
+                <button type="submit" class="btn btn-primary place-order-btn">
+                    Place Order
+                </button>
+
+                <p class="checkout-note">
+                    By placing your order, you confirm that your information is correct.
+                </p>
+            </aside>
+
+        </form>
+
+        <section id="order-success" class="order-success" hidden>
+            <h2>Order Placed Successfully!</h2>
+            <p>Your order has been recorded.</p>
+            <p>Order ID: <strong id="success-order-id"></strong></p>
+            <a href="products.html" class="btn btn-primary">
+                Continue Shopping
+            </a>
+        </section>
+
+    </main>
+
+    <script src="../js/data/products.js"></script>
+    <script src="../js/pages/mono-activity-logger.js"></script>
+    <script src="../js/pages/checkout.js"></script>
+    <script src="../js/pages/customer-session.js"></script>
+
+</body>
+</html>

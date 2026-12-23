@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MONO | Shop Everyday Essentials</title>
+    <meta name="description" content="Discover everyday essentials at MONO. Browse our collections and sign in to compare products, check prices and shop.">
+    <meta property="og:title" content="MONO | Shop Everyday Essentials">
+    <meta property="og:type" content="website">
+    <meta property="og:description" content="Explore MONO collections and find your everyday essentials.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=1000">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="./">
+    <link rel="preconnect" href="https://images.unsplash.com">
+
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/home.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script defer src="js/api.js"></script>
+    <script defer src="js/pages/home.js"></script>
+    <script defer src="js/pages/customer-session.js"></script>
+    <link rel="stylesheet" href="css/navigation.css">
+    <script defer src="js/navigation.js"></script>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="site-header"></header>
+
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+        <!-- HERO SECTION -->
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <span class="hero-label">WELCOME TO MONO</span>
+
+                <h1>
+                    Discover Your
+                    <span>Everyday Essentials.</span>
+                </h1>
+
+                <p>
+                    Explore a curated collection of products
+                    designed to make everyday living better.
+                </p>
+
+                <div class="hero-actions">
+
+                    <a href="#products" class="btn btn-primary">
+                        Explore Products
+                    </a>
+
+                    <a href="#categories" class="btn btn-secondary">
+                        Browse Categories
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="hero-image">
+                <img
+                    src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=1000"
+                    alt="Black athletic shoe"
+                    fetchpriority="high"
+                    srcset="https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=480&amp;auto=format 480w,
+                            https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=800&amp;auto=format 800w,
+                            https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=1200&amp;auto=format 1200w"
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                >
+            </div>
+
+        </section>
+
+
+        <!-- CATEGORIES SECTION -->
+        <section class="categories-section" id="categories">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="section-label">EXPLORE</span>
+                    <h2>Shop by Category</h2>
+                </div>
+
+                <a href="customer/products.html" class="view-link">
+                    View All
+                </a>
+
+            </div>
+
+            <div class="category-grid">
+
+                <a href="customer/products.html?kategori=Buku" class="category-card">
+                    <img src="assets/images/categories/books.webp" width="544" height="306" alt="" loading="lazy" decoding="async">
+                    <h3>Books</h3>
+                </a>
+
+                <a href="customer/products.html?kategori=Elektronik" class="category-card">
+                    <img src="assets/images/categories/electronics.webp" width="544" height="306" alt="" loading="lazy" decoding="async">
+                    <h3>Electronics</h3>
+                </a>
+
+                <a href="customer/products.html?kategori=Olahraga" class="category-card">
+                    <img src="assets/images/categories/sports.webp" width="544" height="306" alt="" loading="lazy" decoding="async">
+                    <h3>Sports</h3>
+                </a>
+
+                <a href="customer/products.html?kategori=Pakaian" class="category-card">
+                    <img src="assets/images/categories/fashion.webp" width="544" height="306" alt="" loading="lazy" decoding="async">
+                    <h3>Fashion</h3>
+                </a>
+
+                <a href="customer/products.html?kategori=Peralatan%20Rumah" class="category-card">
+                    <img src="assets/images/categories/home-living.webp" width="544" height="306" alt="" loading="lazy" decoding="async">
+                    <h3>Home &amp; Living</h3>
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- PRODUCTS SECTION -->
+        <section class="products-section" id="products">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="section-label">OUR COLLECTION</span>
+                    <h2>Featured Products</h2>
+                </div>
+
+                <a href="customer/products.html" class="view-link">
+                    View All
+                </a>
+
+            </div>
+
+            <div class="product-grid" id="featured-products" aria-live="polite">
+                <p>Loading products...</p>
+            </div>
+
+        </section>
+
+
+        <!-- PROMOTION SECTION -->
+        <section class="promo-section" id="about">
+
+            <div>
+                <span>THE MONO EXPERIENCE</span>
+
+                <h2>
+                    Simple Choices.<br>
+                    Better Living.
+                </h2>
+
+                <p>
+                    Discover a collection made for your everyday needs.
+                </p>
+
+                <a href="customer/products.html" class="btn btn-secondary">
+                    Shop Now
+                </a>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+
+        <div class="footer-inner">
+
+            <div>
+                <a href="index.html" class="brand">MONO.</a>
+                <p>Modern shopping for everyday living.</p>
+            </div>
+
+            <p>© 2026 MONO. All rights reserved.</p>
+
+        </div>
+
+    </footer>
+</body>
+</html>

@@ -47,10 +47,10 @@ func getPelanggan(db *sql.DB) gin.HandlerFunc {
 		rows, err := db.QueryContext(
 			c.Request.Context(),
 			`SELECT id_pelanggan, nama, alamat, email, telepon
-			FROM pelanggan
+			FROM pelanggan WHERE nama LIKE ? OR email LIKE ? OR id_pelanggan = ?
 			ORDER BY id_pelanggan
 			LIMIT ? OFFSET ?`,
-			limit, offset,
+			"%"+c.Query("search")+"%", "%"+c.Query("search")+"%", c.Query("search"), limit+1, offset,
 		)
 
 		if err != nil {
@@ -98,11 +98,16 @@ func getPelanggan(db *sql.DB) gin.HandlerFunc {
 			return
 		}
 
+		more := len(data) > limit
+		if more {
+			data = data[:limit]
+		}
 		c.JSON(200, gin.H{
-			"status": "success",
-			"page":   page,
-			"limit":  limit,
-			"data":   data,
+			"has_next": more,
+			"status":   "success",
+			"page":     page,
+			"limit":    limit,
+			"data":     data,
 		})
 	}
 }
@@ -304,7 +309,7 @@ func pelangganError(c *gin.Context, err error) {
 		}
 	}
 
-	log.Println("Pelanggan error:", err)
+	log.Printf("Pelanggan error: %T", err)
 
 	c.JSON(500, gin.H{
 		"message": "Terjadi kesalahan database",

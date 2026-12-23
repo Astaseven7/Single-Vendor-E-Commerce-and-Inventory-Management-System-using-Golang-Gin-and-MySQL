@@ -20,11 +20,12 @@ type Produk struct {
 }
 
 type ProdukRequest struct {
-	IDProduk   int      `json:"id_produk"`
-	NamaProduk string   `json:"nama_produk" binding:"required,max=100"`
-	Kategori   string   `json:"kategori" binding:"max=100"`
-	Harga      *float64 `json:"harga" binding:"required,gte=0,lte=9999999999999.99"`
-	Stok       *int32   `json:"stok" binding:"required,gte=0"`
+	PreviousStock *int     `json:"previous_stock"`
+	IDProduk      int      `json:"id_produk"`
+	NamaProduk    string   `json:"nama_produk" binding:"required,max=100"`
+	Kategori      string   `json:"kategori" binding:"max=100"`
+	Harga         *float64 `json:"harga" binding:"required,gte=0,lte=9999999999999.99"`
+	Stok          *int32   `json:"stok" binding:"required,gte=0"`
 }
 
 func getProduk(db *sql.DB) gin.HandlerFunc {
@@ -39,14 +40,94 @@ func getProduk(db *sql.DB) gin.HandlerFunc {
 		limit := 20
 		offset := (page - 1) * limit
 
-		rows, err := db.QueryContext(
-			c.Request.Context(),
-			`SELECT id_produk, nama_produk, kategori, harga, stok
-			FROM produk
-			ORDER BY id_produk
-			LIMIT ? OFFSET ?`,
-			limit, offset,
-		)
+		search := strings.TrimSpace(c.Query("search"))
+		kategori := strings.TrimSpace(c.Query("kategori"))
+		sorting := c.Query("sort")
+
+		where := " WHERE 1=1"
+		args := []interface{}{}
+
+		if search != "" {
+			where += " AND (nama_produk LIKE ? OR kategori LIKE ?)"
+			args = append(args, "%"+search+"%", "%"+search+"%")
+		}
+
+		if kategori != "" && kategori != "all" {
+			where += " AND kategori = ?"
+			args = append(args, kategori)
+		}
+
+		orderBy := "id_produk ASC"
+
+		switch sorting {
+		case "low-high":
+			orderBy = "harga ASC, id_produk ASC"
+		case "high-low":
+			orderBy = "harga DESC, id_produk ASC"
+		case "name":
+			orderBy = "nama_produk ASC, id_produk ASC"
+		}
+
+		ctx := c.Request.Context()
+
+		featured := c.Query("view") == "featured"
+		var total int64
+		var categories []string
+		if featured {
+			limit, offset = 4, 0
+		} else {
+			err = db.QueryRowContext(
+				ctx,
+				"SELECT COUNT(*) FROM produk"+where,
+				args...,
+			).Scan(&total)
+
+			if err != nil {
+				produkError(c, err)
+				return
+			}
+		}
+
+		// Subsequent searches can reuse the category options already on screen.
+		includeCategories := !featured && c.Query("categories") != "omit"
+		if includeCategories {
+			categories = make([]string, 0)
+			kategoriRows, err := db.QueryContext(ctx,
+				`SELECT DISTINCT kategori
+             FROM produk
+             WHERE kategori IS NOT NULL AND kategori != ''
+             ORDER BY kategori`,
+			)
+
+			if err != nil {
+				produkError(c, err)
+				return
+			}
+			defer kategoriRows.Close()
+
+			for kategoriRows.Next() {
+				var category string
+				if err := kategoriRows.Scan(&category); err != nil {
+					produkError(c, err)
+					return
+				}
+				categories = append(categories, category)
+			}
+
+			if err := kategoriRows.Err(); err != nil {
+				produkError(c, err)
+				return
+			}
+
+			kategoriRows.Close()
+		}
+		query := `SELECT id_produk, nama_produk, kategori, harga, stok
+                  FROM produk` + where +
+			" ORDER BY " + orderBy + " LIMIT ? OFFSET ?"
+
+		args = append(args, limit, offset)
+
+		rows, err := db.QueryContext(ctx, query, args...)
 
 		if err != nil {
 			produkError(c, err)
@@ -55,7 +136,7 @@ func getProduk(db *sql.DB) gin.HandlerFunc {
 
 		defer rows.Close()
 
-		data := make([]Produk, 0)
+		data := make([]Produk, 0, limit)
 
 		for rows.Next() {
 			var p Produk
@@ -81,12 +162,22 @@ func getProduk(db *sql.DB) gin.HandlerFunc {
 			return
 		}
 
-		c.JSON(200, gin.H{
-			"status": "success",
-			"page":   page,
-			"limit":  limit,
-			"data":   data,
-		})
+		if featured {
+			c.JSON(200, gin.H{"status": "success", "data": data})
+			return
+		}
+		response := gin.H{
+			"status":      "success",
+			"page":        page,
+			"limit":       limit,
+			"total":       total,
+			"total_pages": (total + int64(limit) - 1) / int64(limit),
+			"data":        data,
+		}
+		if includeCategories {
+			response["categories"] = categories
+		}
+		c.JSON(200, response)
 	}
 }
 
@@ -142,14 +233,14 @@ func ubahProduk(db *sql.DB, aktivitas string) gin.HandlerFunc {
 		defer tx.Rollback()
 
 		if aktivitas != "INSERT" {
-			var found int
+			var found, currentStock int
 
 			err = tx.QueryRowContext(
 				ctx,
-				`SELECT id_produk FROM produk
+				`SELECT id_produk, stok FROM produk
 				WHERE id_produk = ? FOR UPDATE`,
 				id,
-			).Scan(&found)
+			).Scan(&found, &currentStock)
 
 			if err == sql.ErrNoRows {
 				c.JSON(404, gin.H{
@@ -162,8 +253,11 @@ func ubahProduk(db *sql.DB, aktivitas string) gin.HandlerFunc {
 				produkError(c, err)
 				return
 			}
+			if req.PreviousStock != nil && *req.PreviousStock != currentStock {
+				c.JSON(409, gin.H{"message": "Stock changed. Reload before editing."})
+				return
+			}
 		}
-
 		switch aktivitas {
 
 		case "INSERT":
@@ -259,17 +353,26 @@ func produkError(c *gin.Context, err error) {
 		}
 	}
 
-	log.Println("Produk error:", err)
+	log.Printf("Produk error: %T", err)
 
 	c.JSON(500, gin.H{
 		"message": "Terjadi kesalahan database",
 	})
 }
 
+// The storefront needs only the role to render its navigation. Authentication
+// is still performed for every request, including related products.
+func catalogRole(c *gin.Context) {
+	user := c.MustGet("user").(User)
+	c.Header("X-Mono-Role", user.Role)
+}
+
 func registerProdukRoutes(router *gin.Engine, db *sql.DB) {
-	router.GET("/api/produk",
+	router.GET("/api/produk", requireAuth(db), catalogRole, getProduk(db))
+	router.GET("/api/produk/:id",
 		requireAuth(db),
-		getProduk(db),
+		catalogRole,
+		getProdukByID(db),
 	)
 
 	router.POST("/api/produk",

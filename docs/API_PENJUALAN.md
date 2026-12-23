@@ -102,4 +102,4 @@ Kombinasi filter dan pagination:
 - Pelanggan tidak dapat melihat transaksi pelanggan lain.
 - Data JSON di atas merupakan contoh, bukan hasil query aktual.
 
-API checkout akan didokumentasikan secara terpisah.
+Lihat [checkout dan riwayat pelanggan](API_MONO.md).

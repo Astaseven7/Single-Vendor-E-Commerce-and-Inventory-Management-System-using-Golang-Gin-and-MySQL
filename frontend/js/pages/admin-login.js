@@ -1,5 +1,5 @@
 (function () {
-    const API = "http://127.0.0.1:8080/api";
+    const API = window.monoAPI;
 
     const loginForm = document.getElementById("admin-login-form");
     if (!loginForm) return;
@@ -16,6 +16,7 @@
 
     loginForm.addEventListener("submit", async function (event) {
         event.preventDefault();
+        if (loginButton.disabled) return;
 
         errorElement.textContent = "";
         errorElement.style.display = "none";
@@ -61,7 +62,7 @@
                 return;
             }
 
-            window.location.href = "dashboard.html";
+            window.location.replace("dashboard.html");
 
         } catch (error) {
             console.error(error);

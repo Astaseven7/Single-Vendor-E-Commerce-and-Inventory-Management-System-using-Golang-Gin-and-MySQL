@@ -4,7 +4,9 @@ import (
 	"crypto/rand"
 	"database/sql"
 	"encoding/hex"
+	"errors"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -33,6 +35,11 @@ type Session struct {
 
 var sessions = make(map[string]Session)
 var sessionMu sync.Mutex
+var nextCleanup time.Time
+
+func secureCookie(c *gin.Context) bool {
+	return c.Request.TLS != nil || os.Getenv("COOKIE_SECURE") == "true" || gin.Mode() == gin.ReleaseMode
+}
 
 // Older registrations stored the email as username. Accept a matching
 // local part only when it also matches the name and identifies one account.
@@ -127,17 +134,25 @@ func login(db *sql.DB) gin.HandlerFunc {
 			return
 		}
 
+		if _, err = db.ExecContext(c.Request.Context(), "INSERT INTO audit_log(id_user,aktivitas,nama_tabel,id_record) VALUES(?,'LOGIN','users',?)", user.ID, user.ID); err != nil {
+			staffError(c)
+			return
+		}
 		token := hex.EncodeToString(tokenBytes)
 		oldToken, _ := c.Cookie("session_token")
 
 		sessionMu.Lock()
 
-		for key, session := range sessions {
-			if time.Now().After(session.ExpiresAt) {
-				delete(sessions, key)
+		now := time.Now()
+		if !now.Before(nextCleanup) {
+			nextCleanup = now.Add(time.Minute)
+			for key, session := range sessions {
+				if now.After(session.ExpiresAt) {
+					delete(sessions, key)
+				}
 			}
-		}
 
+		}
 		delete(sessions, oldToken)
 
 		sessions[token] = Session{
@@ -150,7 +165,7 @@ func login(db *sql.DB) gin.HandlerFunc {
 		c.SetSameSite(http.SameSiteStrictMode)
 		c.SetCookie(
 			"session_token", token,
-			3600, "/", "", false, true,
+			3600, "/", "", secureCookie(c), true,
 		)
 
 		c.JSON(200, gin.H{
@@ -165,13 +180,16 @@ func logout(c *gin.Context) {
 	token, _ := c.Cookie("session_token")
 
 	sessionMu.Lock()
+	if s, ok := sessions[token]; ok {
+		c.Set("logoutUser", s.UserID)
+	}
 	delete(sessions, token)
 	sessionMu.Unlock()
 
 	c.SetSameSite(http.SameSiteStrictMode)
 	c.SetCookie(
 		"session_token", "",
-		-1, "/", "", false, true,
+		-1, "/", "", secureCookie(c), true,
 	)
 
 	c.JSON(200, gin.H{
@@ -264,7 +282,15 @@ func requireRole(roles ...string) gin.HandlerFunc {
 func registerAuthRoutes(router *gin.Engine, db *sql.DB) {
 	router.POST("/api/register", registerCustomer(db))
 	router.POST("/api/login", login(db))
-	router.POST("/api/logout", logout)
+	router.POST("/api/logout", func(c *gin.Context) {
+		logout(c)
+		if id, ok := c.Get("logoutUser"); ok && db != nil {
+			// Logout remains effective even when audit storage is unavailable.
+			if _, err := db.ExecContext(c.Request.Context(), "INSERT INTO audit_log(id_user,aktivitas,nama_tabel,id_record) VALUES(?,'LOGOUT','users',?)", id, id); err != nil {
+				_ = c.Error(errors.New("logout audit unavailable"))
+			}
+		}
+	})
 
 	router.GET("/api/me", requireAuth(db),
 		func(c *gin.Context) {

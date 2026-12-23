@@ -1,6 +1,6 @@
 
 (function () {
-    const API = "http://127.0.0.1:8080/api";
+    const API = window.monoAPI;
 
     const loginForm = document.getElementById("customer-login-form");
     if (!loginForm) return;
@@ -10,6 +10,13 @@
     const errorElement = document.getElementById("customer-login-error");
     const loginButton = document.getElementById("customer-login-button");
 
+    if (new URLSearchParams(location.search).get("registered") === "1") {
+        const notice = document.createElement("p");
+        notice.setAttribute("role", "status");
+        notice.textContent = "Account created. Sign in to continue.";
+        loginForm.prepend(notice);
+    }
+
     function showError(message) {
         errorElement.textContent = message;
         errorElement.style.display = "block";
@@ -17,6 +24,7 @@
 
     loginForm.addEventListener("submit", async function (event) {
         event.preventDefault();
+        if (loginButton.disabled) return;
 
         errorElement.textContent = "";
         errorElement.style.display = "none";

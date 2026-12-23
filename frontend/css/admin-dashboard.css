@@ -376,6 +376,11 @@
    SALES CHART
 ========================================= */
 
+.sales-panel .panel-heading { flex-wrap: wrap; gap: 12px; }
+#sales-mode { font: inherit; font-size: 13px; padding: 8px; border: 1px solid #ddd; border-radius: 6px; background: white; }
+.sales-panel .sales-chart { gap: 4px; container-type: inline-size; }
+.chart-column strong { font-size: clamp(9px, 2cqi, 12px); white-space: nowrap; }
+.chart-column .chart-bar { flex-shrink: 0; }
 .sales-chart {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -384,6 +389,30 @@
     height: 205px;
     padding-top: 15px;
     border-bottom: 1px solid #eee;
+}
+
+.sales-chart[hidden], .sales-empty[hidden] {
+    display: none;
+}
+
+.sales-empty {
+    min-height: 205px;
+    display: grid;
+    align-content: center;
+    gap: 10px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.sales-empty p {
+    color: #666;
+    font-size: 13px;
+}
+
+.sales-empty a {
+    color: #222;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .chart-column {

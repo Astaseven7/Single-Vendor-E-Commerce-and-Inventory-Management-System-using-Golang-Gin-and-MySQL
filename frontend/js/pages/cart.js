@@ -14,24 +14,11 @@ document.addEventListener("DOMContentLoaded", () => {
         !checkoutButton
     ) return;
 
-    function getProductsData() {
-        if (typeof getProducts === "function") {
-            return getProducts();
-        }
-
-        try {
-            return JSON.parse(localStorage.getItem("monoProducts")) || [];
-        } catch (error) {
-            console.error("Unable to load products:", error);
-            return [];
-        }
-    }
-
     function formatPrice(price) {
         return new Intl.NumberFormat("id-ID", {
             style: "currency",
             currency: "IDR",
-            maximumFractionDigits: 0
+            maximumFractionDigits: 2
         }).format(Number(price) || 0);
     }
 
@@ -62,38 +49,77 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem("monoCart", JSON.stringify(cart));
     }
 
+    const products = [];
+    const notice = document.getElementById("cart-notice");
+    const cleanup = document.getElementById("cart-cleanup");
+    let renderedCart;
+    let purchasable = [];
+    const productFor = item => products.find(p => p.id === String(item.productId));
+    cleanup.addEventListener("click", () => {
+        if (JSON.stringify(getCart()) !== renderedCart) return location.reload();
+        try {
+            saveCart(purchasable);
+            location.assign("checkout.html");
+        } catch {
+            notice.textContent = "Unable to update the cart. Please try again.";
+        }
+    });
+    async function loadCart() {
+        checkoutButton.removeAttribute("href");
+        const cart = getCart();
+        if (cart.length > 100) throw new Error("Cart limit is 100 products.");
+        for (const entry of cart) {
+            const id = String(entry.productId);
+            const missing = {id, name: "No longer listed", missing: true, stock: 0, price: 0};
+            if (!/^api:[1-9][0-9]*$/.test(id)) {
+                products.push({...missing, name: "Item from an older cart"});
+                continue;
+            }
+            const response = await fetch(window.monoAPI + "/produk/" + id.slice(4), {
+                credentials: "include", signal: AbortSignal.timeout(12000)
+            });
+            if (response.status === 404) {
+                products.push(missing);
+                continue;
+            }
+            if (response.status === 401) return location.replace("login.html");
+            if (!response.ok) throw new Error("Unable to load the cart. Reload to retry.");
+            const {data} = await response.json();
+            products.push({id, name:data.nama_produk, price:data.harga, stock:data.stok, category:data.kategori});
+        }
+        if (JSON.stringify(getCart()) !== JSON.stringify(cart)) return location.reload();
+        renderCart();
+    }
+
     function renderCart() {
         const cart = getCart();
-        const products = getProductsData();
 
         cartContainer.innerHTML = "";
 
         let subtotal = 0;
 
-        const validItems = cart.filter(item =>
-            products.some(product =>
-                String(product.id) === String(item.productId)
-            )
-        );
+        renderedCart = JSON.stringify(cart);
+        emptyMessage.hidden = cart.length !== 0;
+        purchasable = cart.filter(item => !productFor(item)?.missing);
+        const missing = cart.length - purchasable.length;
+        const valid = purchasable.length > 0 && purchasable.every(item => {
+            const product = productFor(item);
+            return product && Number.isSafeInteger(item.quantity) &&
+                item.quantity > 0 && item.quantity <= product.stock;
+        });
+        cleanup.hidden = !(missing && valid);
+        checkoutButton.hidden = !cleanup.hidden;
+        if (valid && !missing) checkoutButton.href = "checkout.html";
+        else checkoutButton.removeAttribute("href");
+        checkoutButton.setAttribute("aria-disabled", String(!valid || !!missing));
+        notice.textContent = !cart.length ? "" :
+            !purchasable.length ? "No products in this cart are available. Remove them and choose a product from the catalog." :
+            !valid ? "Remove out-of-stock items or adjust the quantities before checkout." :
+            missing ? "Unavailable items are excluded from the total. Remove them to continue with the remaining products." : "";
 
-        if (validItems.length !== cart.length) {
-            saveCart(validItems);
-        }
-
-        emptyMessage.hidden = validItems.length !== 0;
-
-        checkoutButton.style.pointerEvents =
-            validItems.length === 0 ? "none" : "auto";
-
-        checkoutButton.style.opacity =
-            validItems.length === 0 ? "0.5" : "1";
-
-        validItems.forEach(item => {
-            const product = products.find(
-                product =>
-                    String(product.id) === String(item.productId)
-            );
-
+        cart.forEach(item => {
+            const product = productFor(item);
+            if (!product) return;
             const stock = Number(product.stock) || 0;
             const quantity = Number(item.quantity) || 1;
             const itemSubtotal = product.price * quantity;
@@ -106,11 +132,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             cartItem.innerHTML = `
                 <div class="cart-product">
-                    <img
-                        src="${escapeHTML(product.image)}"
-                        alt="${escapeHTML(product.name)}"
-                    >
-
+                    <span class="cart-thumbnail" aria-hidden="true">
+                        ${monoImage(product.name,56)}
+                    </span>
                     <div class="cart-product-info">
                         <h3>${escapeHTML(product.name)}</h3>
                         <p>${escapeHTML(product.category)}</p>
@@ -125,13 +149,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
 
                 <div class="cart-price">
-                    ${formatPrice(product.price)}
+                    ${product.missing ? "&mdash;" : formatPrice(product.price)}
                 </div>
 
                 <div>
-                    <input
+                    <input ${product.missing ? "hidden" : ""}
                         type="number"
                         class="cart-quantity"
+                        aria-label="Quantity for ${escapeHTML(product.name)}"
                         data-id="${escapeHTML(product.id)}"
                         value="${quantity}"
                         min="1"
@@ -139,7 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         ${stock <= 0 ? "disabled" : ""}
                     >
                     ${
-                        stock <= 0
+                        product.missing ? "<small>Unavailable</small>" : stock <= 0
                             ? '<small>Out of stock</small>'
                             : quantity > stock
                                 ? '<small>Stock limit exceeded</small>'
@@ -148,7 +173,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
 
                 <div class="cart-subtotal">
-                    ${formatPrice(itemSubtotal)}
+                    ${product.missing ? "&mdash;" : formatPrice(itemSubtotal)}
                 </div>
             `;
 
@@ -180,7 +205,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const productId = event.target.dataset.id;
         const quantity = Number(event.target.value);
 
-        const product = getProductsData().find(
+        const product = products.find(
             item => String(item.id) === String(productId)
         );
 
@@ -216,5 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
         renderCart();
     });
 
-    renderCart();
+    loadCart().catch(error => {
+        cartContainer.textContent = error.message;
+    });
 });

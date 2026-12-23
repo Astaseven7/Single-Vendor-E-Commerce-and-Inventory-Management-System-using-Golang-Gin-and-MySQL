@@ -80,8 +80,17 @@ func registerCustomer(db *sql.DB) gin.HandlerFunc {
 			fail(err)
 			return
 		}
-		_, err = tx.ExecContext(ctx, "INSERT INTO users (id_pelanggan,username,password_hash,role) VALUES (?,?,?,'pelanggan')", id, username, string(hash))
+		created, err := tx.ExecContext(ctx, "INSERT INTO users (id_pelanggan,username,password_hash,role) VALUES (?,?,?,'pelanggan')", id, username, string(hash))
 		if err != nil {
+			fail(err)
+			return
+		}
+		uid, err := created.LastInsertId()
+		if err != nil {
+			fail(err)
+			return
+		}
+		if _, err = tx.ExecContext(ctx, "INSERT INTO audit_log(id_user,aktivitas,nama_tabel,id_record) VALUES(?,'REGISTER','users',?)", uid, uid); err != nil {
 			fail(err)
 			return
 		}

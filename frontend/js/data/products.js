@@ -39,41 +39,25 @@ const defaultProducts = [
 ];
 
 function loadProducts() {
-
     try {
-
-        const savedProducts = localStorage.getItem("monoProducts");
-
-        if (savedProducts !== null) {
-
-            const parsedProducts = JSON.parse(savedProducts);
-
-            if (Array.isArray(parsedProducts)) {
-                products = parsedProducts;
-            } else {
-                products = [...defaultProducts];
-                saveProducts(products);
-            }
-
+        const saved = localStorage.getItem("monoProducts");
+        if (saved === null) {
+            const demo = ["localhost", "127.0.0.1"].includes(location.hostname);
+            products = demo ? [...defaultProducts] : [];
+            if (demo) saveProducts(products);
         } else {
-
-            products = [...defaultProducts];
-            saveProducts(products);
-
+            const parsed = JSON.parse(saved);
+            if (!Array.isArray(parsed)) throw new Error("Invalid local inventory");
+            products = parsed;
         }
-
-    } catch (error) {
-
-        console.error("MONO: Unable to load products:", error);
-
-        products = [...defaultProducts];
-
+    } catch {
+        console.error("Unable to read local inventory.");
+        products = [];
     }
-
     window.products = products;
-
     return products;
 }
+
 function saveProducts(updatedProducts) {
 
     if (!Array.isArray(updatedProducts)) {
@@ -125,3 +109,12 @@ window.getProducts = getProducts;
 window.getProductById = getProductById;
 
 loadProducts();
+
+// Only use browser snapshots for the local cart preview, never as server prices.
+function cartProducts(cart) {
+    const snapshots = cart
+        .filter(item => typeof item.productId === "string" &&
+            /^api:[1-9][0-9]*$/.test(item.productId) && item.snapshot?.id === item.productId)
+        .map(item => item.snapshot);
+    return [...getProducts(), ...snapshots];
+}

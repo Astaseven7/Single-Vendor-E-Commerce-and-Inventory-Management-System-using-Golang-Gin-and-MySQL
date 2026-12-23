@@ -6,14 +6,13 @@ import (
 )
 
 func TestPythonEncryption(t *testing.T) {
-	if err := initEncryption(); err != nil {
-		t.Fatal(err)
-	}
-
 	ciphertext := os.Getenv("PYTHON_TEST_CIPHERTEXT")
 
 	if ciphertext == "" {
 		t.Skip("Ciphertext pengujian Python belum disiapkan")
+	}
+	if err := initEncryption(); err != nil {
+		t.Fatal(err)
 	}
 
 	hasil, err := decryptPhone(ciphertext)

@@ -5,6 +5,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -12,6 +13,9 @@ import (
 )
 
 func TestCompareLive(t *testing.T) {
+	if os.Getenv("MONO_TEST_DB") != "1" {
+		t.Skip("requires explicit opt-in to a configured MySQL database")
+	}
 	db, e := connectDatabase()
 	if e != nil {
 		t.Fatal(e)
@@ -61,6 +65,9 @@ func TestCompareLive(t *testing.T) {
 	}
 	r.Close()
 	fmt.Println("phones", n, "invalid", bad)
+	if bad > 0 {
+		t.Errorf("%d phone values could not be decrypted", bad)
+	}
 	queries := []string{loginSQL}
 	files, _ := filepath.Glob("*.go")
 	for _, file := range files {

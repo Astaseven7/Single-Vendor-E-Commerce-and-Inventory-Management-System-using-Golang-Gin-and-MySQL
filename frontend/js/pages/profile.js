@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
         phone: document.getElementById("profile-phone"),
         address: document.getElementById("profile-address"),
         city: document.getElementById("profile-city"),
-        postalCode: document.getElementById("profile-postal")
+        postal: document.getElementById("profile-postal")
     };
 
     if (
@@ -18,72 +18,36 @@ document.addEventListener("DOMContentLoaded", () => {
         Object.values(profileFields).some(field => !field)
     ) return;
 
-    function getProfile() {
+    profileFields.email.readOnly = true;
+    let customerId;
+    const button = profileForm.querySelector('[type="submit"]');
+    async function sync(save) {
+        button.disabled = true;
         try {
-            return JSON.parse(
-                localStorage.getItem("monoCustomerProfile") || "{}"
-            );
-        } catch (error) {
-            console.error("Unable to load customer profile:", error);
-            return {};
-        }
-    }
-
-    function loadProfile() {
-        const profile = getProfile();
-
-        Object.keys(profileFields).forEach(key => {
-            profileFields[key].value = profile[key] || "";
-        });
-    }
-
-    function showMessage(message, isError = false) {
-        profileMessage.textContent = message;
-        profileMessage.style.color = isError ? "#111111" : "#555555";
-
-        setTimeout(() => {
-            profileMessage.textContent = "";
-        }, 3000);
-    }
-
-    function logActivity() {
-        if (typeof window.logMonoActivity === "function") {
-            window.logMonoActivity({
-                description: "Customer updated their profile",
-                actor: "Customer",
-                module: "Customers",
-                type: "Update"
+            const body = {id_pelanggan: customerId};
+            for (const [key, input] of Object.entries(profileFields)) {
+                if (key !== "email") body[key] = input.value.trim();
+            }
+            const response = await fetch(window.monoAPI + "/profile", {
+                credentials: "include", method: save ? "PUT" : "GET",
+                headers: {"Content-Type": "application/json"},
+                body: save ? JSON.stringify(body) : undefined
             });
+            if (response.status === 401) return location.replace("login.html");
+            if (!response.ok) throw new Error();
+            const data = await response.json();
+            customerId = data.id_pelanggan;
+            for (const [key, input] of Object.entries(profileFields)) input.value = data[key] || "";
+            profileMessage.textContent = save ? "Profile updated." : "";
+            button.disabled = false;
+        } catch {
+            profileMessage.textContent = "Unable to sync profile. Check your details and reload.";
+            button.disabled = !save;
         }
     }
-
     profileForm.addEventListener("submit", event => {
         event.preventDefault();
-
-        const profile = {};
-
-        Object.keys(profileFields).forEach(key => {
-            profile[key] = profileFields[key].value.trim();
-        });
-
-        if (!profile.name || !profile.email) {
-            showMessage("Name and email are required.", true);
-            return;
-        }
-
-        try {
-            localStorage.setItem(
-                "monoCustomerProfile",
-                JSON.stringify(profile)
-            );
-
-            logActivity();
-            showMessage("Profile updated successfully.");
-        } catch (error) {
-            console.error("Unable to save customer profile:", error);
-            showMessage("Unable to save your profile. Please try again.", true);
-        }
+        if (!button.disabled) sync(true);
     });
-
-    loadProfile();
+    sync(false);
 });

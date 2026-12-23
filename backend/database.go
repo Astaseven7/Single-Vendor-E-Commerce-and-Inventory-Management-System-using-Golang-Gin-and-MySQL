@@ -25,6 +25,8 @@ func connectDatabase() (*sql.DB, error) {
 	)
 	config.DBName = env["DB_NAME"]
 	config.ParseTime = true
+	config.ReadTimeout = 90 * time.Second
+	config.WriteTimeout = 10 * time.Second
 	config.Timeout = 5 * time.Second
 
 	connector, err := mysql.NewConnector(config)
@@ -34,8 +36,10 @@ func connectDatabase() (*sql.DB, error) {
 
 	db := sql.OpenDB(connector)
 
+	db.SetConnMaxIdleTime(2 * time.Minute)
 	db.SetMaxOpenConns(25)
-	db.SetMaxIdleConns(10)
+	// Retain the observed QA burst (17 sessions) without raising the open limit.
+	db.SetMaxIdleConns(17)
 	db.SetConnMaxLifetime(5 * time.Minute)
 
 	if err := db.Ping(); err != nil {

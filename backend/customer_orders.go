@@ -51,7 +51,7 @@ func getCustomerOrders(db *sql.DB) gin.HandlerFunc {
 		).Scan(&total)
 
 		if err != nil {
-			log.Println("Customer orders error:", err)
+			log.Printf("Customer orders error: %T", err)
 			c.JSON(500, gin.H{"message": "Database error"})
 			return
 		}
@@ -71,7 +71,7 @@ func getCustomerOrders(db *sql.DB) gin.HandlerFunc {
 		)
 
 		if err != nil {
-			log.Println("Customer orders error:", err)
+			log.Printf("Customer orders error: %T", err)
 			c.JSON(500, gin.H{"message": "Database error"})
 			return
 		}
@@ -96,7 +96,7 @@ func getCustomerOrders(db *sql.DB) gin.HandlerFunc {
 			)
 
 			if err != nil {
-				log.Println("Customer orders error:", err)
+				log.Printf("Customer orders error: %T", err)
 				c.JSON(500, gin.H{"message": "Database error"})
 				return
 			}

@@ -4,26 +4,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Create Account | MONO.</title>
 
     <link rel="stylesheet" href="../css/global.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/customer-auth.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/navigation.css">
+    <script defer src="../js/navigation.js"></script>
 </head>
 <body>
+    <header class="site-header"></header>
 
     <main class="auth-page">
 
         <section class="auth-container">
 
-            <a href="../index.html" class="auth-brand">MONO.</a>
+
 
             <div class="auth-heading">
                 <h1>Create Account</h1>
                 <p>Join MONO. and start your shopping experience.</p>
             </div>
 
-            <form id="customer-register-form">
+            <form method="post" id="customer-register-form">
 
                 <div class="form-group">
                     <label for="register-name">Full Name</label>
@@ -35,6 +40,12 @@
                         autocomplete="name"
                         required
                     >
+                </div>
+
+                <div class="form-group">
+                    <label for="register-username">Username</label>
+                    <input type="text" id="register-username" name="username" autocomplete="username"
+                        pattern="[A-Za-z0-9._]{3,30}" placeholder="3-30 letters, numbers, dots or underscores" required>
                 </div>
 
                 <div class="form-group">
@@ -98,7 +109,20 @@
 
     </main>
 
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div>
+                <a href="../index.html" class="brand">MONO.</a>
+                <p>Modern shopping for everyday living.</p>
+            </div>
+
+            <p>© 2026 MONO. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/api.js"></script>
     <script src="../js/pages/customer-register.js"></script>
 
+    <script src="../js/pages/customer-session.js"></script>
 </body>
 </html>

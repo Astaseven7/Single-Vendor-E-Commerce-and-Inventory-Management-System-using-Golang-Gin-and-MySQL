@@ -1,0 +1,63 @@
+main, .admin-main, .main-content, .admin-content, .stat-card { min-width:0; }
+.stat-card strong, .stat-card h2, #total-revenue { overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+#total-revenue { font-size:clamp(1.05rem,1.6vw,1.65rem); line-height:1.3; }
+#staff-live { min-width:0; max-width:100%; padding:clamp(12px,2vw,28px); color:#181818; }
+#staff-live * { box-sizing:border-box; }
+#staff-live h3 { margin:22px 0 12px; }
+#staff-live p { margin:12px 0; line-height:1.5; overflow-wrap:anywhere; }
+#staff-live .live-status:empty { display:none; }
+.live-tools,.live-nav { display:flex; gap:12px; flex-wrap:wrap; align-items:end; margin:16px 0; }
+.live-nav { align-items:center; }
+#staff-live label { display:grid; gap:6px; font-size:13px; min-width:0; max-width:100%; }
+#staff-live :is(input,select,textarea,button) { font:inherit; max-width:100%; min-width:0; border:1px solid #ddd; padding:10px 14px; border-radius:9px; background:white; color:#161616; }
+#staff-live button { background:#151515; color:white; font-size:13px; font-weight:600; cursor:pointer; border-color:#151515; }
+#staff-live button:hover { background:#383838; }
+#staff-live button:disabled { opacity:.45; cursor:default; }
+.live-scroll,.live-cards article,.live-empty { border:1px solid #e5e5e5; border-radius:16px; background:#fff; }
+.live-scroll { overflow:auto; max-width:100%; margin:12px 0; }
+#staff-live table { width:100%; min-width:0; border-collapse:collapse; font-size:14px; }
+#staff-live :is(th,td) { padding:14px; text-align:left; border-bottom:1px solid #eee; white-space:nowrap; }
+#staff-live th { background:#f6f6f6; font-weight:600; }
+.live-actions button { margin-right:6px; }
+.live-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr)); gap:16px; margin:16px 0; }
+.live-cards article,.live-empty { padding:20px; min-width:0; }
+.live-cards strong { display:block; overflow-wrap:anywhere; font-size:clamp(18px,1.6vw,26px); margin-top:12px; }
+.live-cards span,.live-status { font-size:14px; color:#606060; }
+#staff-live .audit-search { width: min(390px, 100%); }
+#staff-live .live-tools label:has(.audit-search) { width: min(390px, 100%); }
+#staff-live { container-type: inline-size; }
+.overview-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.overview-cards .revenue-card { grid-column: span 2; container-type: inline-size; }
+.overview-cards .revenue-card strong {
+    font-size: clamp(14px, 8cqi, 26px);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    overflow-wrap: normal;
+}
+@container (max-width: 760px) {
+    .overview-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .overview-cards article { padding: 14px; }
+}
+@container (max-width: 320px) {
+    .overview-cards { grid-template-columns: 1fr; }
+    .overview-cards .revenue-card { grid-column: 1; }
+}
+#staff-live dialog { margin:auto; padding:24px; border:0; border-radius:16px; width:min(410px,92vw); max-height:90vh; overflow:auto; }
+#staff-live dialog::backdrop { background:#0006; }
+#staff-live dialog label { margin:12px 0; }
+#staff-live dialog button { margin-right:8px; }
+@media(max-width:760px) {
+  .admin-main,.main-content { width:100%; max-width:100%; margin-left:0; }
+  .admin-layout { flex-direction:column; }
+  .super-sidebar,.admin-sidebar { position:static; width:100%; height:auto; }
+  .topbar,.admin-topbar { flex-wrap:wrap; height:auto; gap:10px; }
+}
+
+/* Reports */
+#staff-live .report-metrics { grid-template-columns: repeat(auto-fit,minmax(min(240px,100%),1fr)); }
+.report-metrics article { container-type:inline-size; }
+.report-metrics strong { font-size:clamp(14px,8cqi,24px); font-variant-numeric:tabular-nums; }
+.report-sales { display:flex; overflow-x:auto; gap:10px; align-items:end; padding:18px 14px; margin-bottom:14px; background:white; border:1px solid #e3e3e3; border-radius:12px; }
+.report-sales > div { flex:1 0 70px; display:grid; justify-items:center; gap:8px; font-size:12px; }
+.report-sales span { color:#555; }
+.report-bar { width:32px; background:#181818; border-radius:4px 4px 0 0; }

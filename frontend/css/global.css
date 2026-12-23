@@ -7,7 +7,7 @@
 
     --secondary: #666666;
     --text: #171717;
-    --text-muted: #888888;
+    --text-muted: #666666;
 
     --background: #ffffff;
     --surface: #f7f7f7;
@@ -140,5 +140,35 @@ ul {
 
     .container {
         width: min(100% - 28px, var(--container-width));
+    }
+}
+:focus-visible {
+    outline: 3px solid #1662bd !important;
+    outline-offset: 3px;
+}
+
+[hidden] { display: none !important; }
+
+.image-placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: var(--secondary);
+    background: var(--surface);
+    font-size: var(--text-sm);
+}
+
+.product-info, .catalog-product, .best-product-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

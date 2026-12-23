@@ -211,13 +211,28 @@ func updatePassword(c *gin.Context, db *sql.DB, ch challenge, password string) {
 		c.AbortWithStatus(500)
 		return
 	}
-	result, err := db.ExecContext(c.Request.Context(), "UPDATE users SET password_hash=? WHERE id_user=? AND role=? AND is_active=1 AND BINARY password_hash=?", string(hash), ch.id, ch.role, ch.hash)
+	tx, err := db.BeginTx(c.Request.Context(), nil)
+	if err != nil {
+		staffError(c)
+		return
+	}
+	defer tx.Rollback()
+	result, err := tx.ExecContext(c.Request.Context(), "UPDATE users SET password_hash=? WHERE id_user=? AND role=? AND is_active=1 AND BINARY password_hash=?", string(hash), ch.id, ch.role, ch.hash)
 	if err != nil {
 		c.JSON(503, gin.H{"message": "Password update unavailable. Contact the store owner."})
 		return
 	}
 	if n, _ := result.RowsAffected(); n != 1 {
 		c.JSON(409, gin.H{"message": "Account changed. Start again."})
+		return
+	}
+	actor := ch.id
+	if raw, ok := c.Get("user"); ok {
+		actor = raw.(User).ID
+	}
+	_, err = tx.ExecContext(c.Request.Context(), "INSERT INTO audit_log(id_user,aktivitas,nama_tabel,id_record) VALUES(?,'PASSWORD_RESET','users',?)", actor, ch.id)
+	if err != nil || tx.Commit() != nil {
+		staffError(c)
 		return
 	}
 	sessionMu.Lock()

@@ -4,12 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Order Management | MONO.ADMIN</title>
 
     <link rel="stylesheet" href="../css/global.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/admin-dashboard.css">
     <link rel="stylesheet" href="../css/admin-orders.css">
+    <link rel="stylesheet" href="../css/staff-live.css">
+    <link rel="stylesheet" href="../css/navigation.css">
+    <script defer src="../js/navigation.js"></script>
 </head>
 <body>
 
@@ -56,7 +60,7 @@
             <!-- SIDEBAR BOTTOM -->
             <div class="admin-sidebar-bottom">
                 <a href="../index.html">Back to Store</a>
-                <a href="login.html">Logout</a>
+                <a href="login.html" data-logout>Logout</a>
             </div>
 
         </aside>
@@ -69,118 +73,13 @@
                     <p>Manage and monitor customer orders.</p>
                 </div>
             </header>
-
-            <section class="admin-content">
-
-                <div class="order-stats">
-
-                    <div class="order-stat-card">
-                        <span>Total Orders</span>
-                        <h2 id="total-orders">0</h2>
-                    </div>
-
-                    <div class="order-stat-card">
-                        <span>Pending</span>
-                        <h2 id="pending-orders">0</h2>
-                    </div>
-
-                    <div class="order-stat-card">
-                        <span>Processing</span>
-                        <h2 id="processing-orders">0</h2>
-                    </div>
-
-                    <div class="order-stat-card">
-                        <span>Total Revenue</span>
-                        <h2 id="total-revenue">Rp0</h2>
-                    </div>
-
-                </div>
-
-                <div class="order-panel">
-
-                    <div class="order-panel-heading">
-                        <div>
-                            <h3>All Orders</h3>
-                            <p>View and manage customer transactions.</p>
-                        </div>
-                    </div>
-
-                    <div class="order-toolbar">
-
-                        <input
-                            type="search"
-                            id="order-search"
-                            placeholder="Search Order ID or customer..."
-                        >
-
-                        <select id="order-status-filter">
-                            <option value="all">All Status</option>
-                            <option value="Pending">Pending</option>
-                            <option value="Processing">Processing</option>
-                            <option value="Shipped">Shipped</option>
-                            <option value="Completed">Completed</option>
-                            <option value="Cancelled">Cancelled</option>
-                        </select>
-
-                    </div>
-
-                    <div class="order-table-wrapper">
-                        <table class="admin-table">
-
-                            <thead>
-                                <tr>
-                                    <th>Order ID</th>
-                                    <th>Customer</th>
-                                    <th>Date</th>
-                                    <th>Total</th>
-                                    <th>Payment</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-
-                            <tbody id="orders-table-body"></tbody>
-
-                        </table>
-                    </div>
-
-                    <div id="orders-empty-state" class="empty-state hidden">
-                        <h3>No orders found</h3>
-                        <p>Customer orders will appear here.</p>
-                    </div>
-
-                </div>
-
-                <div class="order-panel order-detail-panel hidden" id="order-detail-panel">
-
-                    <div class="order-panel-heading">
-                        <div>
-                            <h3>Order Details</h3>
-                            <p id="detail-order-id">Order information</p>
-                        </div>
-
-                        <button
-                            type="button"
-                            class="btn btn-secondary"
-                            id="close-order-detail"
-                        >
-                            Close
-                        </button>
-                    </div>
-
-                    <div id="order-detail-content"></div>
-
-                </div>
-
-            </section>
-
-        </main>
+        <section id="staff-live" aria-label="Store records"></section>
+    </main>
 
     </div>
 
-    <script src="../js/pages/admin-orders.js"></script>
-    <script src="../js/pages/mono-activity-logger.js"></script>
-    <script src="../js/pages/admin-sidebar-profile.js"></script>
-
+    <script src="../js/api.js"></script>
+    <script src="../js/staff.js"></script>
+    <script src="../js/pages/staff-live.js"></script>
 </body>
 </html>

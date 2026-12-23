@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Super Admin Dashboard | MONO</title>
+    <link rel="stylesheet" href="../css/super-admin-dashboard.css">
+    <link rel="stylesheet" href="../css/staff-live.css">
+    <link rel="stylesheet" href="../css/navigation.css">
+    <script defer src="../js/navigation.js"></script>
+</head>
+<body>
+
+    <aside class="super-sidebar">
+        <a href="dashboard.html" class="brand">MONO.<span>SUPER</span></a>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="active">Dashboard</a>
+            <a href="admins.html">Admin Management</a>
+            <a href="users.html">User Management</a>
+            <a href="roles.html">Roles & Permissions</a>
+            <a href="activity-logs.html">Activity Logs</a>
+            <a href="settings.html">System Settings</a>
+            <a href="reports.html">System Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-label">STORE</div>
+            <a href="../index.html" class="store-link">Back to Store</a>
+            <a href="login.html" class="store-link" data-logout>Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="topbar-label">MONO / SUPER ADMIN</p>
+                <h2>Dashboard</h2>
+            </div>
+
+            <div class="admin-profile">
+                <div class="profile-avatar">SA</div>
+                <div>
+                    <strong>Super Admin</strong>
+                    <span>System Administrator</span>
+                </div>
+            </div>
+        </header>
+        <section id="staff-live" aria-label="Store records"></section>
+    </main>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/staff.js"></script>
+    <script src="../js/pages/staff-live.js"></script>
+</body>
+</html>

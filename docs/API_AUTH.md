@@ -19,7 +19,7 @@ Request JSON:
 ```json
 {
     "username": "pelanggan01",
-    "password": "PASSWORD_ASLI"
+    "password": "<local-test-password>"
 }
 ```
 

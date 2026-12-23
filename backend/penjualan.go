@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"log"
 	"strconv"
@@ -14,6 +15,7 @@ type Penjualan struct {
 	IDPenjualan      int     `json:"id_penjualan"`
 	IDPelanggan      int     `json:"id_pelanggan"`
 	IDProduk         int     `json:"id_produk"`
+	NamaProduk       string  `json:"nama_produk"`
 	Tanggal          string  `json:"tanggal"`
 	Jumlah           int     `json:"jumlah"`
 	HargaSatuan      float64 `json:"harga_satuan"`
@@ -24,7 +26,6 @@ type Penjualan struct {
 
 func getPenjualan(db *sql.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
-
 		user := c.MustGet("user").(User)
 
 		page, err := strconv.Atoi(
@@ -59,24 +60,23 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		tanggalAkhir := c.Query("tanggal_akhir")
 
 		query := `
-			SELECT
-				id_penjualan,
-				id_pelanggan,
-				id_produk,
-				DATE_FORMAT(tanggal, '%Y-%m-%d'),
-				jumlah,
-				harga_satuan,
-				total,
-				status,
-				metode_pembayaran
-			FROM penjualan
-			WHERE 1 = 1
-		`
+            SELECT
+                id_penjualan,
+                id_pelanggan,
+                id_produk,
+                DATE_FORMAT(tanggal, '%Y-%m-%d'),
+                jumlah,
+                harga_satuan,
+                total,
+                status,
+                metode_pembayaran
+            FROM penjualan
+            WHERE 1 = 1
+        `
 
 		args := make([]interface{}, 0)
 
 		if user.Role == "pelanggan" {
-
 			if user.IDPelanggan == nil {
 				c.JSON(403, gin.H{
 					"message": "Akun pelanggan tidak valid",
@@ -88,8 +88,17 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 			args = append(args, *user.IDPelanggan)
 		}
 
-		if search != "" {
+		if before := c.Query("before"); before != "" {
+			cursor, e := strconv.ParseInt(before, 10, 64)
+			if e != nil || cursor <= 0 || page != 1 {
+				c.JSON(400, gin.H{"message": "Invalid cursor"})
+				return
+			}
+			query += " AND id_penjualan < ?"
+			args = append(args, cursor)
+		}
 
+		if search != "" {
 			id, err := strconv.ParseInt(search, 10, 32)
 
 			if err != nil || id <= 0 {
@@ -104,7 +113,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		}
 
 		if idPelanggan != "" {
-
 			id, err := strconv.ParseInt(idPelanggan, 10, 32)
 
 			if err != nil || id <= 0 {
@@ -119,7 +127,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		}
 
 		if idProduk != "" {
-
 			id, err := strconv.ParseInt(idProduk, 10, 32)
 
 			if err != nil || id <= 0 {
@@ -134,7 +141,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		}
 
 		if status != "" {
-
 			if len([]rune(status)) > 50 {
 				c.JSON(400, gin.H{
 					"message": "Status tidak valid",
@@ -147,7 +153,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		}
 
 		if tanggalAwal != "" {
-
 			_, err := time.Parse("2006-01-02", tanggalAwal)
 
 			if err != nil {
@@ -162,7 +167,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		}
 
 		if tanggalAkhir != "" {
-
 			_, err := time.Parse("2006-01-02", tanggalAkhir)
 
 			if err != nil {
@@ -186,20 +190,33 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		}
 
 		query += `
-			ORDER BY id_penjualan DESC
-			LIMIT ? OFFSET ?
-		`
+            ORDER BY id_penjualan DESC
+            LIMIT ?
+        `
 
-		args = append(args, limit+1, offset)
+		args = append(args, limit+1)
+		if offset > 0 {
+			// Defer formatting and fetching wide rows until the page is known.
+			// All authorization and filter predicates stay inside the page selection.
+			columns, filters, _ := strings.Cut(query, "FROM penjualan")
+			query = columns + "FROM penjualan JOIN (SELECT id_penjualan FROM penjualan" + filters + " OFFSET ?) page_ids USING(id_penjualan) ORDER BY id_penjualan DESC"
+			args = append(args, offset)
+		}
 
+		// Resolve names only for the authorized, bounded page (including the lookahead row).
+		query = `SELECT sales.*, COALESCE(pr.nama_produk, '') FROM (` + query +
+			`) AS sales LEFT JOIN produk pr USING (id_produk) ORDER BY sales.id_penjualan DESC`
+
+		ctx, cancel := context.WithTimeout(c.Request.Context(), 15*time.Second)
+		defer cancel()
 		rows, err := db.QueryContext(
-			c.Request.Context(),
+			ctx,
 			query,
 			args...,
 		)
 
 		if err != nil {
-			log.Println("Penjualan error:", err)
+			log.Printf("Penjualan error: %T", err)
 
 			c.JSON(500, gin.H{
 				"message": "Gagal mengambil data penjualan",
@@ -212,7 +229,6 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 		data := make([]Penjualan, 0)
 
 		for rows.Next() {
-
 			var p Penjualan
 
 			err := rows.Scan(
@@ -225,10 +241,11 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 				&p.Total,
 				&p.Status,
 				&p.MetodePembayaran,
+				&p.NamaProduk,
 			)
 
 			if err != nil {
-				log.Println("Scan error:", err)
+				log.Printf("Scan error: %T", err)
 
 				c.JSON(500, gin.H{
 					"message": "Gagal membaca data",
@@ -262,10 +279,14 @@ func getPenjualan(db *sql.DB) gin.HandlerFunc {
 	}
 }
 
-func registerPenjualanRoutes(
-	router *gin.Engine,
-	db *sql.DB,
-) {
+func registerPenjualanRoutes(router *gin.Engine, db *sql.DB) {
+
+	router.GET(
+		"/api/orders",
+		requireAuth(db),
+		requireRole("pelanggan"),
+		getCustomerOrders(db),
+	)
 
 	router.GET(
 		"/api/penjualan",

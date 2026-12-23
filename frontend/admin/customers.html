@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Customer Management | MONO.ADMIN</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/admin-dashboard.css">
+    <link rel="stylesheet" href="../css/admin-customers.css">
+    <link rel="stylesheet" href="../css/staff-live.css">
+    <link rel="stylesheet" href="../css/navigation.css">
+    <script defer src="../js/navigation.js"></script>
+</head>
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <a href="dashboard.html" class="admin-brand">
+                MONO.<span>ADMIN</span>
+            </a>
+
+            <!-- ADMIN PROFILE -->
+            <div class="admin-sidebar-profile">
+                <a href="profile.html" class="sidebar-profile">
+
+                    <div class="sidebar-profile-avatar" id="sidebar-admin-avatar">
+                        A
+                    </div>
+
+                    <div class="sidebar-profile-info">
+                        <span id="sidebar-admin-name">Administrator</span>
+                        <small>Admin Profile</small>
+                    </div>
+
+                    <span class="sidebar-profile-arrow">›</span>
+
+                </a>
+            </div>
+
+            <!-- MAIN MENU -->
+            <div class="sidebar-label">MAIN MENU</div>
+
+            <nav class="admin-nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="products.html">Products</a>
+                <a href="categories.html">Categories</a>
+                <a href="inventory.html">Inventory</a>
+                <a href="orders.html">Orders</a>
+                <a href="customers.html" class="active">Customers</a>
+                <a href="suppliers.html">Suppliers</a>
+                <a href="reports.html">Reports</a>
+            </nav>
+
+            <!-- SIDEBAR BOTTOM -->
+            <div class="admin-sidebar-bottom">
+                <a href="../index.html">Back to Store</a>
+                <a href="login.html" data-logout>Logout</a>
+            </div>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <h2>Customer Management</h2>
+                    <p>View and manage your customer information.</p>
+                </div>
+            </header>
+        <section id="staff-live" aria-label="Store records"></section>
+    </main>
+
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/staff.js"></script>
+    <script src="../js/pages/staff-live.js"></script>
+</body>
+</html>

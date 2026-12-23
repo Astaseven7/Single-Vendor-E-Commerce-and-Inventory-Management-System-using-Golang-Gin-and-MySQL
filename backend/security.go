@@ -112,7 +112,6 @@ func decryptPhone(ciphertext string) (string, error) {
 	return string(plaintext), nil
 }
 
-
 func migratePhoneEncryption(db *sql.DB) error {
 
 	tx, err := db.Begin()

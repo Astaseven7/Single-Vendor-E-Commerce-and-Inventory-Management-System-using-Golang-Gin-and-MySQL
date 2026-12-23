@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Product Management | MONO.ADMIN</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/admin-dashboard.css">
+    <link rel="stylesheet" href="../css/admin-products.css">
+    <link rel="stylesheet" href="../css/staff-live.css">
+    <link rel="stylesheet" href="../css/navigation.css">
+    <script defer src="../js/navigation.js"></script>
+</head>
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <a href="dashboard.html" class="admin-brand">
+                MONO.<span>ADMIN</span>
+            </a>
+
+            <div class="admin-sidebar-profile">
+                <a href="profile.html" class="sidebar-profile">
+
+                    <div class="sidebar-profile-avatar" id="sidebar-admin-avatar">
+                        A
+                    </div>
+
+                    <div class="sidebar-profile-info">
+                        <span id="sidebar-admin-name">Administrator</span>
+                        <small>Admin Profile</small>
+                    </div>
+
+                    <span class="sidebar-profile-arrow">›</span>
+
+                </a>
+            </div>
+
+            <div class="sidebar-label">MAIN MENU</div>
+
+            <nav class="admin-nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="products.html" class="active">Products</a>
+                <a href="categories.html">Categories</a>
+                <a href="inventory.html">Inventory</a>
+                <a href="orders.html">Orders</a>
+                <a href="customers.html">Customers</a>
+                <a href="suppliers.html">Suppliers</a>
+                <a href="reports.html">Reports</a>
+            </nav>
+
+            <div class="admin-sidebar-bottom">
+                <a href="../index.html">Back to Store</a>
+                <a href="login.html" data-logout>Logout</a>
+            </div>
+
+        </aside>
+
+        <main class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <h2>Product Management</h2>
+                    <p>Manage your store catalog.</p>
+                </div>
+            </header>
+
+            <section class="admin-content">
+
+                <div class="product-management-heading">
+                    <div>
+                        <h2>Products</h2>
+                        <p>Manage product information, pricing, and stock.</p>
+                    </div>
+
+                    <button class="btn btn-primary" id="add-product-btn">
+                        + Add Product
+                    </button>
+                </div>
+
+                <!-- PRODUCT FORM -->
+
+                <section class="product-form-panel" id="product-form-panel" hidden>
+
+                    <div class="product-form-heading">
+                        <div>
+                            <h2 id="form-title">Add New Product</h2>
+                            <p>Enter the product information below.</p>
+                        </div>
+
+                        <button
+                            type="button"
+                            id="close-form-btn" aria-label="Close product form"
+                            class="close-form-btn"
+                        >
+                            ×
+                        </button>
+                    </div>
+
+                    <form id="product-form">
+
+                        <div class="product-form-grid">
+
+                            <div class="form-group full-width">
+                                <label for="product-id">Product ID</label>
+                                <input id="product-id" type="number" min="1" max="2147483647"
+                                       placeholder="Enter an unused numeric ID" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="product-name">Product Name</label>
+                                <input type="text" id="product-name" maxlength="100" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="product-category">Category</label>
+                                <input type="text" id="product-category" maxlength="100"
+                                       list="product-categories" placeholder="Choose or type a category (optional)">
+                                <datalist id="product-categories"></datalist>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="product-price">Price (IDR)</label>
+                                <input
+                                    type="number"
+                                    id="product-price"
+                                    min="0" step="0.01" max="9999999999999.99"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="product-stock">Stock</label>
+                                <input
+                                    type="number"
+                                    id="product-stock"
+                                    min="0" max="2147483647"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+                        <p id="product-form-error" role="alert" hidden></p>
+
+                        <div class="product-form-actions">
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary"
+                                id="cancel-form-btn"
+                            >
+                                Cancel
+                            </button>
+
+                            <button type="submit" class="btn btn-primary">
+                                Save Product
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+                <!-- PRODUCT LIST -->
+
+                <section class="product-list-panel">
+
+                    <div class="product-list-toolbar">
+
+                        <div>
+                            <h2>Product List</h2>
+                            <p>
+                                <span id="product-count">0</span>
+                                products found
+                            </p>
+                        </div>
+
+                        <div class="product-filters">
+                            <select id="product-filter" aria-label="Filter by category">
+                                <option value="">All categories</option>
+                            </select>
+                            <input type="search" id="product-search" aria-label="Search products"
+                                   placeholder="Search products...">
+                        </div>
+
+                    </div>
+
+                    <p id="product-feedback" role="status" hidden></p>
+                    <p id="product-status" role="status">Loading products...</p>
+                    <button type="button" id="product-retry" class="btn btn-secondary" hidden>Retry</button>
+
+                    <div class="table-wrapper">
+
+                        <table class="admin-table product-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="admin-product-list"></tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="dashboard-empty" id="product-empty" hidden>
+                        No products found.
+                    </div>
+
+                    <nav class="product-pagination" aria-label="Product pages">
+                        <button id="product-first" class="btn btn-secondary" disabled>First</button>
+                        <button id="product-prev" class="btn btn-secondary" disabled>Previous</button>
+                        <span id="product-page" aria-live="polite"></span>
+                        <button id="product-next" class="btn btn-secondary" disabled>Next</button>
+                        <button id="product-last" class="btn btn-secondary" disabled>Last</button>
+                    </nav>
+
+                </section>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/staff.js"></script>
+    <script src="../js/pages/admin-products.js"></script>
+
+</body>
+</html>

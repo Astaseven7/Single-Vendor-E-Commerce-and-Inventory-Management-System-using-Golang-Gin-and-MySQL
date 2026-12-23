@@ -4,12 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Product Management | MONO.ADMIN</title>
 
     <link rel="stylesheet" href="../css/global.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/admin-dashboard.css">
     <link rel="stylesheet" href="../css/admin-products.css">
+    <link rel="stylesheet" href="../css/staff-live.css">
+    <link rel="stylesheet" href="../css/navigation.css">
+    <script defer src="../js/navigation.js"></script>
 </head>
 <body>
 
@@ -53,7 +57,7 @@
 
             <div class="admin-sidebar-bottom">
                 <a href="../index.html">Back to Store</a>
-                <a href="login.html">Logout</a>
+                <a href="login.html" data-logout>Logout</a>
             </div>
 
         </aside>
@@ -92,7 +96,7 @@
 
                         <button
                             type="button"
-                            id="close-form-btn"
+                            id="close-form-btn" aria-label="Close product form"
                             class="close-form-btn"
                         >
                             ×
@@ -101,20 +105,24 @@
 
                     <form id="product-form">
 
-                        <input type="hidden" id="product-id">
-
                         <div class="product-form-grid">
+
+                            <div class="form-group full-width">
+                                <label for="product-id">Product ID</label>
+                                <input id="product-id" type="number" min="1" max="2147483647"
+                                       placeholder="Enter an unused numeric ID" required>
+                            </div>
 
                             <div class="form-group">
                                 <label for="product-name">Product Name</label>
-                                <input type="text" id="product-name" required>
+                                <input type="text" id="product-name" maxlength="100" required>
                             </div>
 
                             <div class="form-group">
                                 <label for="product-category">Category</label>
-                                <select id="product-category" required>
-                                    <option value="">Select a category</option>
-                                </select>
+                                <input type="text" id="product-category" maxlength="100"
+                                       list="product-categories" placeholder="Choose or type a category (optional)">
+                                <datalist id="product-categories"></datalist>
                             </div>
 
                             <div class="form-group">
@@ -122,7 +130,7 @@
                                 <input
                                     type="number"
                                     id="product-price"
-                                    min="1"
+                                    min="0" step="0.01" max="9999999999999.99"
                                     required
                                 >
                             </div>
@@ -132,71 +140,14 @@
                                 <input
                                     type="number"
                                     id="product-stock"
-                                    min="0"
+                                    min="0" max="2147483647"
                                     required
                                 >
-                            </div>
-
-                            <!-- PRODUCT IMAGE UPLOAD -->
-
-                            <div class="form-group full-width product-image-upload">
-
-                                <label for="product-image-file">
-                                    Product Image
-                                </label>
-
-                                <div class="image-upload-area">
-
-                                    <input
-                                        type="file"
-                                        id="product-image-file"
-                                        accept="image/png, image/jpeg, image/webp"
-                                    >
-
-                                    <p>Choose an image from your device</p>
-                                    <small>Supported formats: JPG, PNG, WEBP</small>
-
-                                </div>
-
-                                <div
-                                    class="image-preview-container"
-                                    id="image-preview-container"
-                                    hidden
-                                >
-
-                                    <img
-                                        src=""
-                                        alt="Product Preview"
-                                        id="product-image-preview"
-                                    >
-
-                                    <p>Image Preview</p>
-
-                                    <button
-                                        type="button"
-                                        id="remove-product-image"
-                                        class="btn btn-secondary"
-                                    >
-                                        Remove Image
-                                    </button>
-
-                                </div>
-
-                            </div>
-
-                            <div class="form-group full-width">
-                                <label for="product-description">
-                                    Description
-                                </label>
-
-                                <textarea
-                                    id="product-description"
-                                    rows="4"
-                                    required
-                                ></textarea>
                             </div>
 
                         </div>
+
+                        <p id="product-form-error" role="alert" hidden></p>
 
                         <div class="product-form-actions">
 
@@ -232,13 +183,19 @@
                             </p>
                         </div>
 
-                        <input
-                            type="search"
-                            id="product-search"
-                            placeholder="Search products..."
-                        >
+                        <div class="product-filters">
+                            <select id="product-filter" aria-label="Filter by category">
+                                <option value="">All categories</option>
+                            </select>
+                            <input type="search" id="product-search" aria-label="Search products"
+                                   placeholder="Search products...">
+                        </div>
 
                     </div>
+
+                    <p id="product-feedback" role="status" hidden></p>
+                    <p id="product-status" role="status">Loading products...</p>
+                    <button type="button" id="product-retry" class="btn btn-secondary" hidden>Retry</button>
 
                     <div class="table-wrapper">
 
@@ -264,6 +221,14 @@
                         No products found.
                     </div>
 
+                    <nav class="product-pagination" aria-label="Product pages">
+                        <button id="product-first" class="btn btn-secondary" disabled>First</button>
+                        <button id="product-prev" class="btn btn-secondary" disabled>Previous</button>
+                        <span id="product-page" aria-live="polite"></span>
+                        <button id="product-next" class="btn btn-secondary" disabled>Next</button>
+                        <button id="product-last" class="btn btn-secondary" disabled>Last</button>
+                    </nav>
+
                 </section>
 
             </section>
@@ -272,11 +237,9 @@
 
     </div>
 
-    <script src="../js/data/products.js"></script>
-    <script src="../js/pages/mono-activity-logger.js"></script>
-    <script src="../js/pages/admin-category-options.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/staff.js"></script>
     <script src="../js/pages/admin-products.js"></script>
-    <script src="../js/pages/admin-sidebar-profile.js"></script>
 
 </body>
 </html>

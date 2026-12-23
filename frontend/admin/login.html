@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="robots" content="noindex, nofollow">
     <title>Admin Login | MONO.</title>
 
     <link rel="stylesheet" href="../css/global.css">
@@ -27,7 +27,7 @@
                 <p>Sign in to access the MONO. administration panel.</p>
             </div>
 
-            <form id="admin-login-form">
+            <form method="post" id="admin-login-form">
 
                 <div class="form-group">
                     <label for="login-username">Username or Email</label>
@@ -70,6 +70,7 @@
 
     </main>
 
+    <script src="../js/api.js"></script>
     <script src="../js/pages/admin-login.js"></script>
 
 </body>

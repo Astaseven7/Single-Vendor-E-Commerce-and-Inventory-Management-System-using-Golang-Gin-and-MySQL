@@ -3,10 +3,14 @@ package main
 import (
 	"context"
 	"fmt"
+	"os"
 	"testing"
 )
 
 func TestSQLInjectionDemo(t *testing.T) {
+	if os.Getenv("MONO_TEST_DB") != "1" {
+		t.Skip("Set MONO_TEST_DB=1 on an isolated MySQL fixture")
+	}
 
 	db, err := connectDatabase()
 

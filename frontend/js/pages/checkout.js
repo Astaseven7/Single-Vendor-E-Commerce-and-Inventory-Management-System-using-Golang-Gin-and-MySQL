@@ -5,42 +5,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!checkoutForm || !checkoutItems) return;
 
-    const shippingFee = 15000;
-
-    function getProductsData() {
-        if (typeof getProducts === "function") {
-            return getProducts();
-        }
-
-        try {
-            return JSON.parse(
-                localStorage.getItem("monoProducts") || "[]"
-            );
-        } catch (error) {
-            console.error("Unable to load products:", error);
-            return [];
-        }
-    }
-
-    function saveProductsData(products) {
-        if (typeof saveProducts === "function") {
-            return saveProducts(products);
-        }
-
-        try {
-            localStorage.setItem("monoProducts", JSON.stringify(products));
-            return true;
-        } catch (error) {
-            console.error("Unable to save products:", error);
-            return false;
-        }
-    }
+    const shippingFee = 0;
 
     function formatPrice(price) {
         return new Intl.NumberFormat("id-ID", {
             style: "currency",
             currency: "IDR",
-            maximumFractionDigits: 0
+            maximumFractionDigits: 2
         }).format(Number(price) || 0);
     }
 
@@ -67,33 +38,45 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function getCheckoutProducts() {
-        const cart = getCart();
-        const products = getProductsData();
+    const submit = checkoutForm.querySelector('[type="submit"]');
+    submit.disabled = true;
+    let items = [];
+    const original = getCart();
+    const snapshot = JSON.stringify(original);
+    let customer;
+    async function read(path) {
+        const response = await fetch(window.monoAPI + path, {credentials: "include", cache: "no-store", signal: AbortSignal.timeout(12000)});
+        if (response.status === 401) location.replace("login.html");
+        if (!response.ok) throw new Error();
+        return response.json();
+    }
 
-        return cart.map(item => {
-            const product = products.find(
-                product =>
-                    String(product.id) === String(item.productId)
-            );
-
-            if (!product) return null;
-
-            return {
-                ...product,
-                quantity: Number(item.quantity)
-            };
-        }).filter(Boolean);
+    async function init() {
+        if (original.length > 100) throw new Error();
+        if (!original.length) return location.replace("cart.html");
+        const profile = await read("/profile");
+        customer = profile.id_pelanggan;
+        for (const field of ["name", "email", "phone", "address", "city", "postal"]) {
+            const input = document.getElementById("customer-" + field);
+            input.value = profile[field] || "";
+            input.readOnly = true;
+        }
+        if (!profile.phone || !profile.address || !profile.city || !profile.postal) {
+            checkoutItems.textContent = "Complete your profile before placing an order.";
+            return;
+        }
+        for (const entry of original) {
+            if (!/^api:[1-9][0-9]*$/.test(entry.productId)) throw new Error();
+            const {data} = await read("/produk/" + entry.productId.slice(4));
+            const quantity = Number(entry.quantity);
+            if (!Number.isSafeInteger(quantity) || quantity < 1) throw new Error();
+            items.push({id: data.id_produk, name: data.nama_produk, price: Number(data.harga), quantity});
+        }
+        renderCheckout();
+        submit.disabled = false;
     }
 
     function renderCheckout() {
-        const items = getCheckoutProducts();
-
-        if (items.length === 0) {
-            window.location.href = "cart.html";
-            return;
-        }
-
         let subtotal = 0;
 
         checkoutItems.innerHTML = items.map(item => {
@@ -103,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return `
                 <div class="checkout-item">
                     <span>
-                        ${escapeHTML(item.name)} × ${item.quantity}
+                        ${monoImage(item.name,36)} ${escapeHTML(item.name)} × ${item.quantity}
                     </span>
 
                     <span>${formatPrice(itemTotal)}</span>
@@ -121,153 +104,49 @@ document.addEventListener("DOMContentLoaded", () => {
             formatPrice(subtotal + shippingFee);
     }
 
-    checkoutForm.addEventListener("submit", event => {
+    checkoutForm.addEventListener("submit", async event => {
         event.preventDefault();
-
-        const cart = getCart();
-        const products = getProductsData();
-
-        if (cart.length === 0) {
-            alert("Your cart is empty.");
-            window.location.href = "cart.html";
-            return;
-        }
-
-        const items = cart.map(cartItem => {
-            const product = products.find(
-                product =>
-                    String(product.id) === String(cartItem.productId)
-            );
-
-            if (!product) return null;
-
-            return {
-                ...product,
-                quantity: Number(cartItem.quantity)
-            };
-        });
-
-        if (items.some(item => item === null)) {
-            alert("One or more products are no longer available.");
-            window.location.href = "cart.html";
-            return;
-        }
-
-        const invalidStock = items.some(item => {
-            const stock = Number(item.stock) || 0;
-
-            return (
-                !Number.isInteger(item.quantity) ||
-                item.quantity < 1 ||
-                item.quantity > stock
-            );
-        });
-
-        if (invalidStock) {
-            alert("One or more product quantities exceed available stock.");
-            window.location.href = "cart.html";
-            return;
-        }
-
-        const paymentMethod = document.querySelector(
-            'input[name="payment"]:checked'
-        );
-
-        if (!paymentMethod) {
-            alert("Please select a payment method.");
-            return;
-        }
-
-        const subtotal = items.reduce(
-            (sum, item) => sum + item.price * item.quantity,
-            0
-        );
-
-        const order = {
-            orderId: "MONO-" + Date.now(),
-            date: new Date().toISOString(),
-
-            customer: {
-                name: document.getElementById("customer-name").value.trim(),
-                email: document.getElementById("customer-email").value.trim(),
-                phone: document.getElementById("customer-phone").value.trim(),
-                address: document.getElementById("customer-address").value.trim(),
-                city: document.getElementById("customer-city").value.trim(),
-                postalCode: document.getElementById("customer-postal").value.trim()
-            },
-
-            paymentMethod: paymentMethod.value,
-
-            items: items.map(item => ({
-                productId: item.id,
-                name: item.name,
-                price: item.price,
-                quantity: item.quantity
-            })),
-
-            subtotal,
-            shippingFee,
-            total: subtotal + shippingFee,
-            status: "Pending"
-        };
-
-        const updatedProducts = products.map(product => {
-            const orderedItem = items.find(
-                item => String(item.id) === String(product.id)
-            );
-
-            if (!orderedItem) return product;
-
-            return {
-                ...product,
-                stock: Number(product.stock) - orderedItem.quantity
-            };
-        });
-
-        if (!saveProductsData(updatedProducts)) {
-            alert("Unable to complete your order. Please try again.");
-            return;
-        }
-
-        let orders = [];
-
-        try {
-            orders = JSON.parse(
-                localStorage.getItem("monoOrders") || "[]"
-            );
-
-            if (!Array.isArray(orders)) orders = [];
-        } catch (error) {
-            console.error("Unable to load orders:", error);
-        }
-
-        orders.push(order);
-
-        try {
-            localStorage.setItem("monoOrders", JSON.stringify(orders));
-            localStorage.removeItem("monoCart");
-        } catch (error) {
-            console.error("Unable to save order:", error);
-            alert("Unable to save your order. Please try again.");
-            return;
-        }
-
-        if (typeof window.logMonoActivity === "function") {
-            window.logMonoActivity({
-                description: `New order created: ${order.orderId}`,
-                actor: order.customer.name,
-                module: "Orders",
-                type: "Create"
+        if (submit.disabled || checkoutForm.hidden) return;
+        const payment = checkoutForm.querySelector('input[name="payment"]:checked');
+        if (!payment) return;
+        submit.disabled = true;
+        async function place() {
+            if (JSON.stringify(getCart()) !== snapshot) throw new Error("Cart changed. Reload before ordering.");
+            const lines = items.map(item => ({id_produk: item.id, jumlah: item.quantity}));
+            const slot = "monoPendingCheckout:" + customer;
+            const basket = JSON.stringify(lines);
+            let pending = JSON.parse(localStorage.getItem(slot) || "null");
+            if (pending && (pending.basket !== basket || pending.payment !== payment.value)) {
+                if (!confirm("A previous checkout may have succeeded. Check My Orders first. Start a different order?")) return;
+                pending = null;
+            }
+            pending ??= {key: crypto.randomUUID(), basket, payment: payment.value};
+            localStorage.setItem(slot, JSON.stringify(pending));
+            const response = await fetch(window.monoAPI + "/checkout", {
+                method: "POST", credentials: "include", signal: AbortSignal.timeout(60000),
+                headers: {"Content-Type": "application/json", "Idempotency-Key": pending.key},
+                body: JSON.stringify({id_pelanggan: customer, items: lines, metode_pembayaran: pending.payment})
             });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message || "Checkout failed.");
+            if (!Array.isArray(result.sale_ids) || result.sale_ids.length !== lines.length) throw new Error();
+            if (JSON.stringify(getCart()) === snapshot) localStorage.removeItem("monoCart");
+            localStorage.removeItem(slot);
+            checkoutForm.hidden = true;
+            document.getElementById("success-order-id").textContent = result.sale_ids.join(", ");
+            document.getElementById("order-success").hidden = false;
         }
-
-        checkoutForm.hidden = true;
-
-        document.getElementById("order-success").hidden = false;
-
-        document.getElementById("success-order-id").textContent =
-            order.orderId;
+        try {
+            if (navigator.locks) await navigator.locks.request("mono-checkout", place);
+            else await place();
+        } catch (error) {
+            alert((error.message || "Unable to confirm the order.") + " Check My Orders or retry with the same cart and payment.");
+        } finally {
+            submit.disabled = checkoutForm.hidden;
+        }
     });
 
-    renderCheckout();
+    init().catch(() => {
+        checkoutItems.textContent = "Unable to verify your profile or cart. Check available stock and sign in again.";
+    });
 });

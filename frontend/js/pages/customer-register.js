@@ -22,10 +22,12 @@
         errorElement.style.display = "none";
     }
 
-    registerForm.addEventListener("submit", function (event) {
+    registerForm.addEventListener("submit", async function (event) {
         event.preventDefault();
 
+        if (registerButton.disabled) return;
         clearError();
+        const username = document.getElementById("register-username").value.trim();
 
         const name = nameInput.value.trim();
         const email = emailInput.value.trim();
@@ -50,9 +52,24 @@
         registerButton.disabled = true;
         registerButton.textContent = "Creating Account...";
 
-        showError("Registration service is not connected yet.");
-
-        registerButton.disabled = false;
-        registerButton.textContent = "Create Account";
+        try {
+            const response = await fetch(window.monoAPI + "/register", {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, username, email, password })
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                showError(result.message || "Registration failed.");
+                return;
+            }
+            window.location.assign("login.html?registered=1");
+        } catch {
+            showError("Unable to confirm registration. Check your connection before trying again.");
+        } finally {
+            registerButton.disabled = false;
+            registerButton.textContent = "Create Account";
+        }
     });
 })();

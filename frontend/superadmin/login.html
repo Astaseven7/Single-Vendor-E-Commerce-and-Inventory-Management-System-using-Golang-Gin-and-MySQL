@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Super Admin Login | MONO</title>
 
     <link rel="stylesheet" href="../css/global.css">
@@ -26,15 +27,15 @@
                 <p>Sign in to access the system control panel.</p>
             </div>
 
-            <form id="super-admin-login-form">
+            <form method="post" id="super-admin-login-form">
 
                 <div class="form-group">
-                    <label for="email">Email Address</label>
+                    <label for="email">Username</label>
                     <input
-                        type="email"
+                        type="text"
                         id="email"
                         name="email"
-                        placeholder="Enter your email"
+                        placeholder="Enter your username"
                         required
                     >
                 </div>
@@ -53,7 +54,7 @@
                 <div class="login-options">
                     <label class="remember-option">
                         <input type="checkbox" id="remember-me">
-                        <span>Remember me</span>
+                        <span>Remember username</span>
                     </label>
 
                     <a href="#" id="forgot-password">Forgot password?</a>
@@ -79,6 +80,7 @@
 
     </main>
 
+    <script src="../js/api.js"></script>
     <script src="../js/pages/super-admin-login.js"></script>
 </body>
 </html>

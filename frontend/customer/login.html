@@ -4,25 +4,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Customer Login | MONO.</title>
 
     <link rel="stylesheet" href="../css/global.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/customer-auth.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/navigation.css">
+    <script defer src="../js/navigation.js"></script>
 </head>
 <body>
+    <header class="site-header"></header>
 
     <main class="auth-page">
         <section class="auth-container">
 
-            <a href="../index.html" class="auth-brand">MONO.</a>
+
 
             <div class="auth-heading">
                 <h1>Welcome Back</h1>
                 <p>Sign in to your MONO. account.</p>
             </div>
 
-            <form id="customer-login-form">
+            <form method="post" id="customer-login-form">
 
                 <div class="form-group">
                     <label for="customer-email">Username or Email</label>
@@ -70,7 +75,20 @@
         </section>
     </main>
 
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div>
+                <a href="../index.html" class="brand">MONO.</a>
+                <p>Modern shopping for everyday living.</p>
+            </div>
+
+            <p>© 2026 MONO. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../js/api.js"></script>
     <script src="../js/pages/customer-login.js"></script>
 
+    <script src="../js/pages/customer-session.js"></script>
 </body>
 </html>

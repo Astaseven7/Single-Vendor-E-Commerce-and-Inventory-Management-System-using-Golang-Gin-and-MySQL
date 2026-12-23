@@ -1,13 +1,28 @@
 package main
 
 import (
+	"context"
 	"log"
+	"log/slog"
+	"net/http"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	// Process override (including 0 for rollback) takes priority over local config.
+	if _, set := os.LookupEnv("MONO_SALES_SUMMARY"); !set {
+		if cfg, err := godotenv.Read(".env"); err == nil && cfg["MONO_SALES_SUMMARY"] == "1" {
+			if err := os.Setenv("MONO_SALES_SUMMARY", "1"); err != nil {
+				log.Fatal("Cannot configure dashboard mode")
+			}
+		}
+	}
 	db, err := connectDatabase()
 
 	if err != nil {
@@ -33,8 +48,38 @@ func main() {
 		return
 	}
 
-	router := gin.Default()
-	router.Use(corsMiddleware())
+	router := gin.New()
+	var proxies []string
+	if os.Getenv("TRUST_LOCAL_PROXY") == "true" {
+		proxies = []string{"127.0.0.1"}
+		router.RemoteIPHeaders = []string{"X-Real-IP"}
+	}
+	if gin.Mode() == gin.ReleaseMode && os.Getenv("FRONTEND_ORIGIN") == "" {
+		log.Fatal("FRONTEND_ORIGIN required in release mode")
+	}
+	if err := router.SetTrustedProxies(proxies); err != nil {
+		log.Fatal(err)
+	}
+	router.Use(func(c *gin.Context) {
+		start := time.Now()
+		defer func() {
+			if recover() != nil {
+				c.AbortWithStatusJSON(500, gin.H{"message": "Internal server error"})
+			}
+			slog.Info("http", "method", c.Request.Method, "route", c.FullPath(), "status", c.Writer.Status(), "duration_ms", time.Since(start).Milliseconds())
+		}()
+		c.Next()
+	})
+	router.Use(corsMiddleware(), authThrottle(), invalidateDashboard)
+	router.GET("/readyz", func(c *gin.Context) {
+		ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
+		defer cancel()
+		if db.PingContext(ctx) != nil {
+			c.Status(503)
+			return
+		}
+		c.Status(204)
+	})
 
 	router.GET("/", func(c *gin.Context) {
 		c.JSON(200, gin.H{
@@ -77,6 +122,29 @@ func main() {
 	registerPenjualanRoutes(router, db)
 	registerCheckoutRoutes(router, db)
 	registerLaporanRoutes(router, db)
+	registerStaffRoutes(router, db)
 
-	router.Run("127.0.0.1:8080")
+	server := &http.Server{
+		Addr:              "127.0.0.1:8080",
+		Handler:           router,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      120 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	done := make(chan error, 1)
+	go func() { done <- server.ListenAndServe() }()
+	select {
+	case err := <-done:
+		log.Fatal(err)
+	case <-ctx.Done():
+		shutdown, cancel := context.WithTimeout(context.Background(), 120*time.Second)
+		defer cancel()
+		if err := server.Shutdown(shutdown); err != nil {
+			log.Print(err)
+			server.Close()
+		}
+	}
 }

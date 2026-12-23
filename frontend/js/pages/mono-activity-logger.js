@@ -47,12 +47,12 @@
 
         const limitedLogs = logs.slice(0, MAX_LOGS);
 
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(limitedLogs)
-        );
-
-        return true;
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(limitedLogs));
+            return true;
+        } catch {
+            console.warn("Activity history could not be saved.");
+            return false;
+        }
     };
-
 })();

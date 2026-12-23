@@ -28,12 +28,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // LOGIN PROCESS
 
-    loginForm.addEventListener("submit", function (event) {
+    loginForm.addEventListener("submit", async function (event) {
         event.preventDefault();
 
+        if (loginButton.disabled) return;
         hideMessage();
 
-        const email = emailInput.value.trim().toLowerCase();
+        const email = emailInput.value.trim();
         const password = passwordInput.value;
 
         if (!email || !password) {
@@ -41,74 +42,48 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        let superAdmin;
-
-        try {
-            superAdmin = JSON.parse(
-                localStorage.getItem("monoSuperAdmin")
-            );
-        } catch (error) {
-            showMessage("Unable to read account data.");
-            return;
-        }
-
-        if (!superAdmin) {
-            showMessage("Super Admin account has not been configured.");
-            return;
-        }
-
-        // Frontend prototype only.
-        // Replace with server-side authentication later.
-
-        if (
-            email !== String(superAdmin.email || "").toLowerCase() ||
-            password !== String(superAdmin.password || "")
-        ) {
-            showMessage("Invalid email or password.");
-            return;
-        }
-
-        // CREATE SESSION
-
-        const session = {
-            email: superAdmin.email,
-            role: "super-admin",
-            loginAt: new Date().toISOString()
-        };
-
-        sessionStorage.setItem(
-            "monoSuperAdminSession",
-            JSON.stringify(session)
-        );
-
-        if (rememberMe.checked) {
-            localStorage.setItem(
-                "monoSuperAdminRemembered",
-                email
-            );
-        } else {
-            localStorage.removeItem("monoSuperAdminRemembered");
-        }
-
-        showMessage("Login successful. Redirecting...", "success");
-
         loginButton.disabled = true;
-        loginButton.textContent = "Signing In...";
-
-        setTimeout(function () {
-            window.location.href = "dashboard.html";
-        }, 700);
+        try {
+            const response = await fetch(window.monoAPI + "/login", {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username: email, password })
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                showMessage(result.message || "Login failed.");
+                return;
+            }
+            if (result.user?.role !== "super_admin") {
+                await fetch(window.monoAPI + "/logout", { method: "POST", credentials: "include" });
+                showMessage("A super administrator account is required.");
+                return;
+            }
+            try {
+                if (rememberMe.checked) localStorage.setItem("monoSuperAdminRemembered", email);
+                else localStorage.removeItem("monoSuperAdminRemembered");
+            } catch {
+                // Remembering a username is optional.
+            }
+            location.replace("dashboard.html");
+        } catch {
+            showMessage("Unable to confirm login. Please try again.");
+        } finally {
+            loginButton.disabled = false;
+        }
     });
 
     // REMEMBERED EMAIL
 
-    const rememberedEmail = localStorage.getItem(
-        "monoSuperAdminRemembered"
-    );
-
-    if (rememberedEmail) {
-        emailInput.value = rememberedEmail;
-        rememberMe.checked = true;
+    try {
+        const remembered = localStorage.getItem("monoSuperAdminRemembered");
+        if (remembered) {
+            emailInput.value = remembered;
+            rememberMe.checked = true;
+        }
+    } catch {
+        // The login form works with browser storage disabled.
     }
 
     // FORGOT PASSWORD

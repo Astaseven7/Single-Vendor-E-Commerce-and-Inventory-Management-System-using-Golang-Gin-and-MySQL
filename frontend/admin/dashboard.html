@@ -4,11 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Admin Dashboard | MONO.</title>
 
     <link rel="stylesheet" href="../css/global.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/admin-dashboard.css">
+    <link rel="stylesheet" href="../css/staff-live.css">
+    <link rel="stylesheet" href="../css/navigation.css">
+    <script defer src="../js/navigation.js"></script>
 </head>
 <body>
 
@@ -55,7 +59,7 @@
             <!-- SIDEBAR BOTTOM -->
             <div class="sidebar-bottom">
                 <a href="../index.html">Back to Store</a>
-                <a href="login.html">Logout</a>
+                <a href="login.html" data-logout>Logout</a>
             </div>
 
         </aside>
@@ -131,11 +135,20 @@
                         <div class="panel-heading">
                             <div>
                                 <h2>Sales Overview</h2>
-                                <p>Revenue from the last 7 days</p>
+                                <p id="sales-period">Revenue from the last 7 days</p>
                             </div>
+                            <select id="sales-mode" aria-label="Sales period" hidden>
+                                <option value="active">Last 7 days with sales</option>
+                                <option value="calendar">Last 7 calendar days</option>
+                            </select>
                         </div>
 
-                        <div class="sales-chart" id="sales-chart"></div>
+                        <div class="sales-chart" id="sales-chart" aria-live="polite">Loading…</div>
+                        <div class="sales-empty" id="sales-empty" hidden>
+                            <strong>No revenue in the last 7 days</strong>
+                            <p>Processing and completed orders total Rp0 for this period.</p>
+                            <a href="reports.html">View sales reports</a>
+                        </div>
                     </section>
 
                     <section class="dashboard-panel">
@@ -161,7 +174,7 @@
                         <a href="orders.html">View All</a>
                     </div>
 
-                    <div class="table-wrapper">
+                    <div class="table-wrapper" tabindex="0" role="region" aria-label="Recent orders">
                         <table class="admin-table">
                             <thead>
                                 <tr>
@@ -177,7 +190,7 @@
                         </table>
                     </div>
 
-                    <div class="dashboard-empty" id="dashboard-empty" hidden>
+                    <div class="dashboard-empty" id="dashboard-empty" role="status" hidden>
                         No transactions have been recorded yet.
                     </div>
                 </section>
@@ -187,9 +200,9 @@
         </main>
     </div>
 
+    <script src="../js/api.js"></script>
+    <script src="../js/staff.js"></script>
     <script src="../js/pages/admin-dashboard.js"></script>
-    <script src="../js/pages/mono-activity-logger.js"></script>
-    <script src="../js/pages/admin-sidebar-profile.js"></script>
 
 </body>
 </html>

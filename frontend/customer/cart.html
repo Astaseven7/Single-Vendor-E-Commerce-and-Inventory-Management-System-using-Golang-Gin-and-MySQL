@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Shopping Cart | MONO</title>
 
     <link rel="stylesheet" href="../css/global.css">
@@ -11,25 +12,12 @@
     <link rel="stylesheet" href="../css/cart.css">
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/navigation.css">
+    <script defer src="../js/navigation.js"></script>
 </head>
 <body>
 
-    <header class="site-header">
-        <div class="header-inner">
-            <a href="../index.html" class="brand">MONO.</a>
-
-            <nav class="header-nav">
-                <a href="../index.html">Home</a>
-                <a href="products.html">Products</a>
-                <a href="orders.html">My Orders</a>
-            </nav>
-
-            <div class="header-actions" id="header-actions"></div>
-                <a href="cart.html" class="btn btn-primary">Cart</a>
-                <a href="login.html" class="btn btn-secondary">Login</a>
-            </div>
-        </div>
-    </header>
+    <header class="site-header"></header>
 
     <main class="page-wrapper">
 
@@ -78,7 +66,11 @@
                     <strong id="cart-total">Rp0</strong>
                 </div>
 
-                <a href="checkout.html"
+                <p id="cart-notice" role="status"></p>
+                <button type="button" class="btn btn-primary checkout-btn" id="cart-cleanup" hidden>
+                    Remove unavailable items &amp; continue
+                </button>
+                <a aria-disabled="true"
                    class="btn btn-primary checkout-btn"
                    id="checkout-btn">
                     Proceed to Checkout
@@ -104,7 +96,7 @@
         </div>
     </footer>
 
-    <script src="../js/data/products.js"></script>
+    <script src="../js/api.js"></script>
     <script src="../js/pages/cart.js"></script>
     <script src="../js/pages/customer-session.js"></script>
     

@@ -59,7 +59,7 @@ func saveCustomerProfile(ctx context.Context, db profileStore, id int64, p custo
 	return err
 }
 
-func customerProfileHandler(db profileStore) gin.HandlerFunc {
+func customerProfileHandler(db *sql.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Header("Cache-Control", "no-store")
 		id := c.MustGet("user").(User).IDPelanggan
@@ -89,7 +89,16 @@ func customerProfileHandler(db profileStore) gin.HandlerFunc {
 				c.JSON(400, gin.H{"message": "Use up to 100 characters for your name, 30 for your phone and 234 total for address, city and postal code."})
 				return
 			}
-			if err := saveCustomerProfile(ctx, db, *id, p); err != nil {
+			tx, err := db.BeginTx(ctx, nil)
+			if err != nil {
+				staffError(c)
+				return
+			}
+			defer tx.Rollback()
+			if err = saveCustomerProfile(ctx, tx, *id, p); err == nil {
+				_, err = tx.ExecContext(ctx, "INSERT INTO audit_log(id_user,aktivitas,nama_tabel,id_record) VALUES(?,'PROFILE_CHANGE','pelanggan',?)", c.MustGet("user").(User).ID, *id)
+			}
+			if err != nil || tx.Commit() != nil {
 				c.JSON(500, gin.H{"message": "Unable to save profile."})
 				return
 			}

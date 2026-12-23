@@ -1,518 +1,231 @@
+document.addEventListener("DOMContentLoaded", () => {
+    const byId = id => document.getElementById(id);
+    const endpoint = window.monoAPI + "/produk";
+    const table = byId("admin-product-list");
+    const search = byId("product-search");
+    const filter = byId("product-filter");
+    const first = byId("product-first");
+    const last = byId("product-last");
+    const prev = byId("product-prev");
+    const next = byId("product-next");
+    const status = byId("product-status");
+    const feedback = byId("product-feedback");
+    const retry = byId("product-retry");
+    const form = byId("product-form");
+    const panel = byId("product-form-panel");
+    const formError = byId("product-form-error");
+    const id = byId("product-id");
+    const name = byId("product-name");
+    const category = byId("product-category");
+    const price = byId("product-price");
+    const stock = byId("product-stock");
+    const currency = new Intl.NumberFormat("id-ID", {
+        style: "currency", currency: "IDR", maximumFractionDigits: 2
+    });
 
-document.addEventListener("DOMContentLoaded", function () {
+    let page = 1;
+    let pages = 0;
+    let editing = null;
+    let previousStock;
+    let writing = false;
+    let controller;
+    let timer;
 
-    // MONO - ADMIN PRODUCT MANAGEMENT
-
-    const productForm = document.getElementById("product-form");
-    const formPanel = document.getElementById("product-form-panel");
-    const productList = document.getElementById("admin-product-list");
-    const productSearch = document.getElementById("product-search");
-    const productCount = document.getElementById("product-count");
-    const productEmpty = document.getElementById("product-empty");
-
-    const productImageFile = document.getElementById("product-image-file");
-    const imagePreviewContainer = document.getElementById("image-preview-container");
-    const productImagePreview = document.getElementById("product-image-preview");
-    const removeProductImage = document.getElementById("remove-product-image");
-
-    const productFields = {
-        id: document.getElementById("product-id"),
-        name: document.getElementById("product-name"),
-        category: document.getElementById("product-category"),
-        price: document.getElementById("product-price"),
-        stock: document.getElementById("product-stock"),
-        description: document.getElementById("product-description")
-    };
-
-
-    // DATA
-
-    let productData = getProducts();
-    let currentImage = "";
-    let selectedImageFile = null;
-    let previewObjectURL = null;
-
-    function refreshProducts() {
-        productData = getProducts();
+    function message(element, text, error = false) {
+        element.textContent = text;
+        element.hidden = !text;
+        element.classList.toggle("product-error", error);
     }
 
-
-    // HELPERS
-
-    function formatPrice(price) {
-        return new Intl.NumberFormat("id-ID", {
-            style: "currency",
-            currency: "IDR",
-            maximumFractionDigits: 0
-        }).format(price);
-    }
-
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, character => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        })[character]);
-    }
-
-    function logActivity(description, type) {
-        if (typeof window.logMonoActivity === "function") {
-            window.logMonoActivity({
-                description,
-                actor: "Admin",
-                module: "Products",
-                type
-            });
+    async function request(path, options = {}) {
+        const response = await fetch(endpoint + path, {
+            credentials: "include", cache: "no-store", ...options
+        });
+        if (response.status === 401) {
+            location.replace("login.html");
+            throw new Error("Your session has expired. Please sign in.");
         }
-    }
-
-    function clearPreviewURL() {
-        if (previewObjectURL) {
-            URL.revokeObjectURL(previewObjectURL);
-            previewObjectURL = null;
+        if (response.status === 403) throw new Error("Administrator access required.");
+        const result = await response.json().catch(() => null);
+        if (!response.ok || result?.status !== "success") {
+            throw new Error(result?.message || "Product request failed. Please try again.");
         }
+        return result;
     }
 
-    function showImagePreview(imageSource) {
-        if (!imageSource) {
-            productImagePreview.src = "";
-            imagePreviewContainer.hidden = true;
-            return;
-        }
-
-        productImagePreview.src = imageSource;
-        imagePreviewContainer.hidden = false;
+    function renderRow(product) {
+        const row = document.createElement("tr");
+        // Keep all values from MySQL out of the HTML template.
+        row.innerHTML = `
+            <td><div class="admin-product-info">
+                <span class="product-initial" aria-hidden="true"></span>
+                <div><strong></strong><small></small></div>
+            </div></td>
+            <td></td><td></td><td></td>
+            <td><div class="product-actions">
+                <button type="button" class="edit-product">Edit</button>
+                <button type="button" class="delete-product">Delete</button>
+            </div></td>`;
+        row.querySelector(".product-initial").innerHTML = monoImage(product.nama_produk,48);
+        row.querySelector("strong").textContent = product.nama_produk;
+        row.querySelector("small").textContent = "ID: " + product.id_produk;
+        row.cells[1].textContent = product.kategori || "-";
+        row.cells[2].textContent = currency.format(product.harga);
+        row.cells[3].textContent = product.stok;
+        row.querySelector(".edit-product").onclick = () => openForm(product);
+        row.querySelector(".delete-product").onclick = () => {
+            if (!writing && confirm('Delete "' + product.nama_produk + '" (ID ' + product.id_produk + ')?')) {
+                mutate("DELETE", product.id_produk, null, product.nama_produk);
+            }
+        };
+        return row;
     }
 
-    function resetImageSelection() {
-        clearPreviewURL();
-
-        selectedImageFile = null;
-        productImageFile.value = "";
-
-        currentImage = "";
-        showImagePreview("");
+    function updateCategories(categories) {
+        const selected = filter.value;
+        const options = categories.map(value => new Option(value, value));
+        if (selected && !categories.includes(selected)) options.push(new Option(selected, selected));
+        filter.replaceChildren(new Option("All categories", ""), ...options);
+        filter.value = selected;
+        byId("product-categories").replaceChildren(...categories.map(value => new Option(value, value)));
     }
 
+    function loadPage(target, delay = 0) {
+        clearTimeout(timer);
+        controller?.abort();
+        controller = new AbortController();
+        const { signal } = controller;
+        page = target;
+        first.disabled = prev.disabled = next.disabled = last.disabled = true;
+        retry.hidden = byId("product-empty").hidden = true;
+        table.replaceChildren();
+        byId("product-count").textContent = "-";
+        byId("product-page").textContent = "";
+        message(status, "Loading products...");
 
-    // IMAGE COMPRESSION
-
-    function compressImage(file) {
-        return new Promise((resolve, reject) => {
-
-            const image = new Image();
-            const objectURL = URL.createObjectURL(file);
-
-            image.onload = function () {
-
-                const maxDimension = 1000;
-                let width = image.width;
-                let height = image.height;
-
-                if (width > maxDimension || height > maxDimension) {
-                    const scale = Math.min(
-                        maxDimension / width,
-                        maxDimension / height
-                    );
-
-                    width = Math.round(width * scale);
-                    height = Math.round(height * scale);
+        timer = setTimeout(async () => {
+            const params = new URLSearchParams({ page: String(target) });
+            if (search.value.trim()) params.set("search", search.value.trim());
+            if (filter.value) params.set("kategori", filter.value);
+            try {
+                const result = await request("?" + params, { signal });
+                if (signal.aborted) return;
+                const lastPage = Math.max(1, result.total_pages);
+                if (target > lastPage) {
+                    loadPage(lastPage);
+                    return;
                 }
-
-                const canvas = document.createElement("canvas");
-                canvas.width = width;
-                canvas.height = height;
-
-                const context = canvas.getContext("2d");
-
-                context.fillStyle = "#ffffff";
-                context.fillRect(0, 0, width, height);
-                context.drawImage(image, 0, 0, width, height);
-
-                URL.revokeObjectURL(objectURL);
-
-                resolve(canvas.toDataURL("image/jpeg", 0.78));
-            };
-
-            image.onerror = function () {
-                URL.revokeObjectURL(objectURL);
-                reject(new Error("Unable to process this image."));
-            };
-
-            image.src = objectURL;
-        });
+                pages = result.total_pages;
+                updateCategories(result.categories);
+                table.replaceChildren(...result.data.map(renderRow));
+                byId("product-count").textContent = result.total;
+                byId("product-empty").hidden = result.data.length !== 0;
+                byId("product-page").textContent = pages ? "Page " + page + " of " + pages : "";
+                first.disabled = prev.disabled = page <= 1;
+                last.disabled = next.disabled = page >= pages;
+                message(status, "");
+            } catch (error) {
+                if (signal.aborted) return;
+                message(status, "Unable to load products. " + error.message, true);
+                retry.hidden = false;
+            }
+        }, delay);
     }
 
+    function openForm(product = null) {
+        if (writing) return;
+        editing = product?.id_produk ?? null;
+        form.reset();
+        id.readOnly = editing !== null;
+        id.value = editing ?? "";
+        name.value = product?.nama_produk ?? "";
+        category.value = product?.kategori ?? "";
+        price.value = product?.harga ?? "";
+        previousStock = product?.stok;
+        stock.value = product?.stok ?? "";
+        byId("form-title").textContent = product ? "Edit Product" : "Add New Product";
+        message(formError, "");
+        message(feedback, "");
+        panel.hidden = false;
+        panel.scrollIntoView({ block: "nearest" });
+        (product ? name : id).focus();
+    }
 
-    // FORM
+    function closeForm() {
+        panel.hidden = true;
+        editing = null;
+        form.reset();
+    }
 
-    function openProductForm() {
+    function lockForm(locked) {
+        writing = locked;
+        for (const control of panel.querySelectorAll("button, input")) control.disabled = locked;
+        byId("add-product-btn").disabled = locked;
+        table.inert = locked;
+        form.setAttribute("aria-busy", String(locked));
+    }
 
-        productForm.reset();
-        productFields.id.value = "";
-
-        resetImageSelection();
-
-        if (typeof window.loadProductCategoryOptions === "function") {
-            window.loadProductCategoryOptions("");
+    async function mutate(method, productId, body, productName) {
+        if (writing) return;
+        lockForm(true);
+        const deleting = method === "DELETE";
+        const notice = deleting ? feedback : formError;
+        message(feedback, "");
+        message(notice, deleting ? "Deleting product..." : "Saving product...");
+        const options = { method };
+        if (body) {
+            options.headers = { "Content-Type": "application/json" };
+            options.body = JSON.stringify(body);
         }
-
-        document.getElementById("form-title").textContent =
-            "Add New Product";
-
-        formPanel.hidden = false;
-        formPanel.scrollIntoView({ behavior: "smooth" });
-    }
-
-    function closeProductForm() {
-        formPanel.hidden = true;
-        productForm.reset();
-        resetImageSelection();
-    }
-
-
-    // IMAGE FILE SELECTION
-
-    productImageFile.addEventListener("change", function () {
-
-        const file = productImageFile.files[0];
-
-        if (!file) return;
-
-        const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-        ];
-
-        if (!allowedTypes.includes(file.type)) {
-            alert("Please select a JPG, PNG, or WEBP image.");
-            productImageFile.value = "";
-            return;
-        }
-
-        if (file.size > 5 * 1024 * 1024) {
-            alert("Image size must not exceed 5 MB.");
-            productImageFile.value = "";
-            return;
-        }
-
-        clearPreviewURL();
-
-        selectedImageFile = file;
-        previewObjectURL = URL.createObjectURL(file);
-
-        showImagePreview(previewObjectURL);
-    });
-
-
-    // REMOVE IMAGE
-
-    removeProductImage.addEventListener("click", function () {
-
-        resetImageSelection();
-
-    });
-
-
-    // RENDER PRODUCTS
-
-    function renderProducts() {
-
-        refreshProducts();
-
-        const keyword = productSearch.value.toLowerCase().trim();
-
-        const filteredProducts = productData.filter(product =>
-            String(product.name).toLowerCase().includes(keyword) ||
-            String(product.category).toLowerCase().includes(keyword)
-        );
-
-        productCount.textContent = filteredProducts.length;
-        productList.innerHTML = "";
-
-        productEmpty.hidden = filteredProducts.length !== 0;
-
-        filteredProducts.forEach(product => {
-
-            const row = document.createElement("tr");
-
-            row.innerHTML = `
-                <td>
-                    <div class="admin-product-info">
-                        <img
-                            src="${escapeHTML(product.image || "")}"
-                            alt="${escapeHTML(product.name)}"
-                        >
-
-                        <div>
-                            <strong>${escapeHTML(product.name)}</strong>
-                            <small>ID: ${escapeHTML(product.id)}</small>
-                        </div>
-                    </div>
-                </td>
-
-                <td>${escapeHTML(product.category)}</td>
-                <td>${formatPrice(product.price)}</td>
-                <td>${escapeHTML(product.stock)}</td>
-
-                <td>
-                    <div class="product-actions">
-                        <button
-                            class="edit-product"
-                            data-id="${escapeHTML(product.id)}"
-                        >
-                            Edit
-                        </button>
-
-                        <button
-                            class="delete-product"
-                            data-id="${escapeHTML(product.id)}"
-                        >
-                            Delete
-                        </button>
-                    </div>
-                </td>
-            `;
-
-            productList.appendChild(row);
-        });
-    }
-
-
-    // EDIT PRODUCT
-
-    function editProduct(productId) {
-
-        refreshProducts();
-
-        const product = productData.find(
-            item => String(item.id) === String(productId)
-        );
-
-        if (!product) return;
-
-        if (typeof window.loadProductCategoryOptions === "function") {
-            window.loadProductCategoryOptions(product.category);
-        }
-
-        productForm.reset();
-        resetImageSelection();
-
-        productFields.id.value = product.id;
-        productFields.name.value = product.name;
-        productFields.category.value = product.category;
-        productFields.price.value = product.price;
-        productFields.stock.value = product.stock;
-        productFields.description.value = product.description;
-
-        // Preserve existing product image
-        currentImage = product.image || "";
-        showImagePreview(currentImage);
-
-        document.getElementById("form-title").textContent =
-            "Edit Product";
-
-        formPanel.hidden = false;
-        formPanel.scrollIntoView({ behavior: "smooth" });
-    }
-
-
-    // SAVE PRODUCT
-
-    productForm.addEventListener("submit", async function (event) {
-
-        event.preventDefault();
-
-        refreshProducts();
-
-        const submitButton = productForm.querySelector(
-            'button[type="submit"]'
-        );
-
-        if (submitButton.disabled) return;
-
-        submitButton.disabled = true;
 
         try {
-
-            const id = productFields.id.value;
-
-            let imageData = currentImage;
-
-            // Process new uploaded image
-            if (selectedImageFile) {
-                imageData = await compressImage(selectedImageFile);
-            }
-
-            const newProduct = {
-
-                id: id
-                    ? Number(id)
-                    : Math.max(
-                        0,
-                        ...productData.map(item => Number(item.id) || 0)
-                    ) + 1,
-
-                name: productFields.name.value.trim(),
-                category: productFields.category.value.trim(),
-                price: Number(productFields.price.value),
-                stock: Number(productFields.stock.value),
-                image: imageData,
-                description: productFields.description.value.trim()
-
-            };
-
-            if (
-                !newProduct.name ||
-                !newProduct.category ||
-                !newProduct.image ||
-                !newProduct.description ||
-                !Number.isFinite(newProduct.price) ||
-                newProduct.price <= 0 ||
-                !Number.isInteger(newProduct.stock) ||
-                newProduct.stock < 0
-            ) {
-                alert("Please check the product information.");
-                return;
-            }
-
-            let updatedProducts;
-
-            if (id) {
-
-                updatedProducts = productData.map(product =>
-                    String(product.id) === String(id)
-                        ? newProduct
-                        : product
-                );
-
-            } else {
-
-                updatedProducts = [
-                    ...productData,
-                    newProduct
-                ];
-
-            }
-
-            const saved = saveProducts(updatedProducts);
-
-            if (!saved) {
-                alert("Unable to save product data. Storage may be full.");
-                return;
-            }
-
-            if (id) {
-
-                logActivity(
-                    `Updated product: ${newProduct.name}`,
-                    "Update"
-                );
-
-            } else {
-
-                logActivity(
-                    `Added new product: ${newProduct.name}`,
-                    "Create"
-                );
-
-            }
-
-            closeProductForm();
-            renderProducts();
-
-            alert(
-                id
-                    ? "Product updated successfully."
-                    : "Product added successfully."
-            );
-
+            await request(method === "POST" ? "" : "/" + productId, options);
         } catch (error) {
-
-            console.error("Product save error:", error);
-            alert("Unable to process or save this image. Please try another image.");
-
+            message(notice, error instanceof TypeError
+                ? "Unable to confirm the change. Check the product list before retrying."
+                : error.message, true);
+            return;
         } finally {
-
-            submitButton.disabled = false;
-
+            lockForm(false);
         }
 
+        if (!deleting || editing === productId) closeForm();
+        const type = { POST: "Create", PUT: "Update", DELETE: "Delete" }[method];
+        message(feedback, "Product #" + productId + (deleting ? " deleted." : " saved."));
+        loadPage(page);
+        window.logMonoActivity?.({
+            description: type + " product: " + productName,
+            actor: "Admin", module: "Products", type
+        });
+    }
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+        if (writing) return;
+        if (!name.value.trim()) {
+            message(formError, "Enter a product name.", true);
+            name.focus();
+            return;
+        }
+        const body = {
+            nama_produk: name.value.trim(),
+            kategori: category.value.trim(),
+            harga: price.valueAsNumber,
+            previous_stock: previousStock, stok: stock.valueAsNumber
+        };
+        if (editing === null) body.id_produk = id.valueAsNumber;
+        mutate(editing === null ? "POST" : "PUT", editing ?? id.valueAsNumber, body, body.nama_produk);
     });
 
-
-    // DELETE PRODUCT
-
-    productList.addEventListener("click", function (event) {
-
-        const editButton = event.target.closest(".edit-product");
-        const deleteButton = event.target.closest(".delete-product");
-
-        if (editButton) {
-            editProduct(editButton.dataset.id);
-        }
-
-        if (deleteButton) {
-
-            refreshProducts();
-
-            const productId = deleteButton.dataset.id;
-
-            const product = productData.find(
-                item => String(item.id) === String(productId)
-            );
-
-            if (!product) return;
-
-            const confirmed = confirm(
-                `Are you sure you want to delete "${product.name}"?`
-            );
-
-            if (!confirmed) return;
-
-            const updatedProducts = productData.filter(
-                item => String(item.id) !== String(productId)
-            );
-
-            const saved = saveProducts(updatedProducts);
-
-            if (!saved) {
-                alert("Unable to delete product.");
-                return;
-            }
-
-            logActivity(
-                `Deleted product: ${product.name}`,
-                "Delete"
-            );
-
-            renderProducts();
-
-            alert("Product deleted successfully.");
-        }
-
-    });
-
-
-    // BUTTON EVENTS
-
-    document.getElementById("add-product-btn")
-        .addEventListener("click", openProductForm);
-
-    document.getElementById("close-form-btn")
-        .addEventListener("click", closeProductForm);
-
-    document.getElementById("cancel-form-btn")
-        .addEventListener("click", closeProductForm);
-
-    productSearch.addEventListener("input", renderProducts);
-
-
-    // INITIALIZATION
-
-    renderProducts();
-
+    byId("add-product-btn").onclick = () => openForm();
+    byId("close-form-btn").onclick = closeForm;
+    byId("cancel-form-btn").onclick = closeForm;
+    search.oninput = () => loadPage(1, 300);
+    filter.onchange = () => loadPage(1);
+    first.onclick = () => loadPage(1);
+    last.onclick = () => loadPage(pages);
+    prev.onclick = () => loadPage(page - 1);
+    next.onclick = () => loadPage(page + 1);
+    retry.onclick = () => loadPage(page);
+    loadPage(1);
 });

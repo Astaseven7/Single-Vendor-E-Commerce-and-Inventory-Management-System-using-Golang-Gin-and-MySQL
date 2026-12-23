@@ -1,6 +1,6 @@
 
 document.addEventListener("DOMContentLoaded", function () {
-    const API = "http://127.0.0.1:8080/api";
+    const API = window.monoAPI;
 
     const catalogContainer = document.getElementById("catalog-products");
     const searchInput = document.getElementById("product-search");
@@ -16,11 +16,16 @@ document.addEventListener("DOMContentLoaded", function () {
     let totalPages = 0;
     let controller;
     let searchTimer;
+    let categoriesLoaded = false;
+    const initial = new URLSearchParams(location.search).get("kategori");
+    if (["Buku", "Elektronik", "Olahraga", "Pakaian", "Peralatan Rumah"].includes(initial)) {
+        categoryFilter.add(new Option(initial, initial, true, true));
+    }
 
     // PAGINATION
     const pagination = document.createElement("div");
     pagination.style.cssText =
-        "display:flex;justify-content:center;align-items:center;gap:16px;margin:24px 0;";
+        "display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px;margin:24px 0;";
 
     pagination.innerHTML = `
         <button class="btn btn-secondary" id="prev-page">Previous</button>
@@ -34,13 +39,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const nextButton = pagination.querySelector("#next-page");
     const pageInfo = pagination.querySelector("#page-info");
 
-    function formatPrice(price) {
-        return new Intl.NumberFormat("id-ID", {
-            style: "currency",
-            currency: "IDR",
-            maximumFractionDigits: 0
-        }).format(Number(price) || 0);
-    }
+    const currency = new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+    });
+    const formatPrice = price => currency.format(Number(price) || 0);
 
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -52,26 +56,8 @@ document.addEventListener("DOMContentLoaded", function () {
         })[char]);
     }
 
-    function loadCategories(categories) {
-        const selected = categoryFilter.value;
-
-        categoryFilter.innerHTML =
-            '<option value="all">All Categories</option>';
-
-        categories.forEach(category => {
-            const option = document.createElement("option");
-            option.value = category;
-            option.textContent = category;
-            categoryFilter.appendChild(option);
-        });
-
-        categoryFilter.value = categories.includes(selected)
-            ? selected
-            : "all";
-    }
-
     async function loadProducts(page = 1) {
-        if (controller) controller.abort();
+        controller?.abort();
 
         const request = new AbortController();
         controller = request;
@@ -83,6 +69,8 @@ document.addEventListener("DOMContentLoaded", function () {
             sort: sortFilter.value
         });
 
+        if (categoriesLoaded) params.set("categories", "omit");
+
         catalogContainer.textContent = "Loading products...";
         emptyState.hidden = true;
         productCount.textContent = "";
@@ -90,16 +78,13 @@ document.addEventListener("DOMContentLoaded", function () {
         nextButton.disabled = true;
 
         try {
-            const response = await fetch(
-                `${API}/produk?${params.toString()}`,
-                {
-                    credentials: "include",
-                    signal: request.signal
-                }
-            );
+            const response = await window.fetchCatalog(`${API}/produk?${params}`, request.signal);
 
+            if (request.signal.aborted) return;
             if (response.status === 401) {
-                throw new Error("Please sign in to view products.");
+                catalogContainer.textContent = "Please sign in to view products.";
+                pageInfo.textContent = "";
+                return;
             }
 
             if (!response.ok) {
@@ -108,14 +93,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const result = await response.json();
 
-            if (controller !== request) return;
+            if (controller !== request || request.signal.aborted) return;
 
             currentPage = result.page;
             totalPages = result.total_pages;
 
-            loadCategories(result.categories || []);
-
-            catalogContainer.innerHTML = "";
+            if (!categoriesLoaded && Array.isArray(result.categories)) {
+                categoryFilter.append(...result.categories.filter(name => name !== initial).map(name => new Option(name, name)));
+                categoriesLoaded = true;
+            }
 
             productCount.textContent =
                 `Showing ${result.data.length} of ${result.total} products`;
@@ -126,17 +112,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
             emptyState.hidden = result.data.length !== 0;
 
-            result.data.forEach(product => {
-                const card = document.createElement("article");
-                card.className = "catalog-product";
-
-                card.innerHTML = `
+            catalogContainer.innerHTML = result.data.map(product => `
+                <article class="catalog-product">
                     <div class="catalog-product-image">
-                        <img
-                            src="https://placehold.co/600x600?text=No+Image"
-                            alt="${escapeHTML(product.nama_produk)}"
-                            loading="lazy"
-                        >
+                        ${monoImage(product.nama_produk)}
                     </div>
 
                     <div class="catalog-product-info">
@@ -144,24 +123,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
                         <h3>${escapeHTML(product.nama_produk)}</h3>
 
-                        <p class="catalog-product-price">
-                            ${formatPrice(product.harga)}
-                        </p>
+                        <p class="catalog-product-price">${formatPrice(product.harga)}</p>
 
                         <a href="product-detail.html?id=${encodeURIComponent(product.id_produk)}">
                             View Details
                         </a>
                     </div>
-                `;
-
-                catalogContainer.appendChild(card);
-            });
+                </article>
+            `).join("");
 
             prevButton.disabled = currentPage <= 1;
             nextButton.disabled = currentPage >= totalPages;
 
         } catch (error) {
-            if (error.name === "AbortError" || controller !== request) return;
+            if (request.signal.aborted || controller !== request) return;
 
             catalogContainer.textContent = error.message;
             pageInfo.textContent = "";
@@ -172,7 +147,7 @@ document.addEventListener("DOMContentLoaded", function () {
     searchInput.addEventListener("input", function () {
         clearTimeout(searchTimer);
 
-        if (controller) controller.abort();
+        controller?.abort();
 
         prevButton.disabled = true;
         nextButton.disabled = true;
@@ -180,15 +155,19 @@ document.addEventListener("DOMContentLoaded", function () {
         searchTimer = setTimeout(() => loadProducts(1), 350);
     });
 
-    categoryFilter.addEventListener("change", function () {
+    function reload() {
         clearTimeout(searchTimer);
-        loadProducts(1);
-    });
+        loadProducts();
+    }
 
-    sortFilter.addEventListener("change", function () {
-        clearTimeout(searchTimer);
-        loadProducts(1);
+    categoryFilter.addEventListener("change", () => {
+        const url = new URL(location.href);
+        if (categoryFilter.value && categoryFilter.value !== "all") url.searchParams.set("kategori", categoryFilter.value);
+        else url.searchParams.delete("kategori");
+        history.replaceState(history.state, "", url);
+        reload();
     });
+    sortFilter.addEventListener("change", reload);
 
     prevButton.addEventListener("click", function () {
         if (currentPage > 1) loadProducts(currentPage - 1);

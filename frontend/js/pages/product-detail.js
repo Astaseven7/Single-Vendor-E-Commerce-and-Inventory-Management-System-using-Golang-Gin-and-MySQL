@@ -1,5 +1,5 @@
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
 
     const detailContainer = document.getElementById("product-detail");
     const relatedContainer = document.getElementById("related-products");
@@ -11,57 +11,29 @@ document.addEventListener("DOMContentLoaded", () => {
     const params = new URLSearchParams(window.location.search);
     const productId = params.get("id");
 
-
-    function getProductsData() {
-
-        if (typeof getProducts === "function") {
-            const data = getProducts();
-
-            return Array.isArray(data) ? data : [];
-        }
-
-        try {
-
-            const savedProducts = JSON.parse(
-                localStorage.getItem("monoProducts") || "[]"
-            );
-
-            return Array.isArray(savedProducts)
-                ? savedProducts
-                : [];
-
-        } catch (error) {
-
-            console.error("Unable to load products:", error);
-
-            return [];
-        }
-
+    const products = [];
+    function fromAPI(row) {
+        return {
+            id: row.id_produk,
+            name: row.nama_produk,
+            category: row.kategori,
+            price: row.harga,
+            stock: row.stok
+        };
     }
-
 
     function getCurrentProduct() {
-
-        return getProductsData().find(
-            item => String(item.id) === String(productId)
-        );
-
+        return products[0];
     }
-
 
     // HELPERS
 
-
-    function formatPrice(price) {
-
-        return new Intl.NumberFormat("id-ID", {
-            style: "currency",
-            currency: "IDR",
-            maximumFractionDigits: 0
-        }).format(Number(price) || 0);
-
-    }
-
+    const currency = new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+    });
+    const formatPrice = price => currency.format(Number(price) || 0);
 
     function escapeHTML(value) {
 
@@ -72,34 +44,8 @@ document.addEventListener("DOMContentLoaded", () => {
             '"': "&quot;",
             "'": "&#039;"
         })[character]);
-
     }
 
-
-    function createProductImage(image, name, className = "") {
-
-        const safeName = escapeHTML(name);
-
-        if (!image) {
-
-            return `
-                <div class="${className} product-image-placeholder">
-                    <span>No Image Available</span>
-                </div>
-            `;
-
-        }
-
-        return `
-            <img
-                class="${className}"
-                src="${escapeHTML(image)}"
-                alt="${safeName}"
-                loading="lazy"
-            >
-        `;
-
-    }
 
 
     // RENDER PRODUCT
@@ -112,25 +58,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
             detailContainer.innerHTML = `
                 <div class="empty-state">
-
                     <h2>Product Not Found</h2>
-
-                    <p>
-                        The product you're looking for is unavailable.
-                    </p>
-
+                    <p>The product you're looking for is unavailable.</p>
                     <a href="products.html" class="btn btn-primary">
                         Back to Products
                     </a>
-
                 </div>
             `;
 
             relatedContainer.innerHTML = "";
-
             return;
         }
-
 
         const stock = Math.max(0, Number(product.stock) || 0);
 
@@ -142,85 +80,34 @@ document.addEventListener("DOMContentLoaded", () => {
             ? "in-stock"
             : "out-of-stock";
 
-
         detailContainer.innerHTML = `
-
-            <!-- PRODUCT IMAGE -->
-
             <div class="detail-image">
 
-                ${createProductImage(product.image, product.name)}
-
+                ${monoImage(product.name)}
             </div>
-
-
-            <!-- PRODUCT INFORMATION -->
-
             <div class="detail-info">
-
-                <!-- HEADING -->
-
                 <div class="detail-heading">
-
-                    <span class="detail-category">
-                        ${escapeHTML(product.category || "Uncategorized")}
-                    </span>
-
-                    <h1>
-                        ${escapeHTML(product.name)}
-                    </h1>
-
-                    <p class="detail-price">
-                        ${formatPrice(product.price)}
-                    </p>
-
+                    <span class="detail-category">${escapeHTML(product.category || "Uncategorized")}</span>
+                    <h1>${escapeHTML(product.name)}</h1>
+                    <p class="detail-price">${formatPrice(product.price)}</p>
                 </div>
-
-
-                <!-- STOCK -->
-
                 <div class="detail-stock-wrapper">
-
                     <span class="stock-indicator ${stockClass}"></span>
-
-                    <span class="detail-stock">
-                        ${stockStatus}
-                    </span>
-
+                    <span class="detail-stock">${stockStatus}</span>
                     <span class="stock-divider">|</span>
-
-                    <span class="stock-quantity">
-                        ${stock} units available
-                    </span>
-
+                    <span class="stock-quantity">${stock} units available</span>
                 </div>
-
-
-                <!-- DESCRIPTION -->
-
                 <div class="detail-description-wrapper">
-
                     <h3>Product Description</h3>
-
                     <p class="detail-description">
                         ${escapeHTML(
                             product.description || "No description available."
                         )}
                     </p>
-
                 </div>
-
-
-                <!-- PURCHASE -->
-
                 <div class="detail-purchase">
-
                     <div class="quantity-group">
-
-                        <label for="product-quantity">
-                            Quantity
-                        </label>
-
+                        <label for="product-quantity">Quantity</label>
                         <input
                             type="number"
                             id="product-quantity"
@@ -230,12 +117,8 @@ document.addEventListener("DOMContentLoaded", () => {
                             value="1"
                             ${stock <= 0 ? "disabled" : ""}
                         >
-
                     </div>
-
-
                     <div class="detail-actions">
-
                         <button
                             type="button"
                             class="btn btn-primary"
@@ -244,31 +127,24 @@ document.addEventListener("DOMContentLoaded", () => {
                         >
                             Add to Cart
                         </button>
-
                         <a
                             href="products.html"
                             class="btn btn-secondary"
                         >
                             Back to Products
                         </a>
-
                     </div>
-
                 </div>
-
             </div>
 
         `;
-
 
         const addButton = document.getElementById("add-to-cart");
 
         if (addButton) {
             addButton.addEventListener("click", addToCart);
         }
-
     }
-
 
     function addToCart() {
 
@@ -277,10 +153,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!product) {
 
             alert("This product is no longer available.");
-
             return;
         }
-
 
         const stock = Math.max(0, Number(product.stock) || 0);
 
@@ -289,15 +163,12 @@ document.addEventListener("DOMContentLoaded", () => {
             alert("This product is out of stock.");
 
             renderProduct();
-
             return;
         }
-
 
         const quantityInput = document.getElementById("product-quantity");
 
         const quantity = Number(quantityInput.value);
-
 
         if (
             !Number.isInteger(quantity) ||
@@ -306,10 +177,8 @@ document.addEventListener("DOMContentLoaded", () => {
         ) {
 
             alert("Please enter a valid quantity.");
-
             return;
         }
-
 
         let cart = [];
 
@@ -322,21 +191,19 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!Array.isArray(cart)) {
                 cart = [];
             }
-
         } catch (error) {
 
             console.error("Unable to load cart:", error);
 
             alert("Unable to access your cart.");
-
             return;
         }
 
-
+        // Keep API product identifiers separate from legacy browser inventory.
+        const cartId = "api:" + product.id;
         const existingItem = cart.find(
-            item => String(item.productId) === String(product.id)
+            item => item.productId === cartId
         );
-
 
         if (existingItem) {
 
@@ -345,21 +212,17 @@ document.addEventListener("DOMContentLoaded", () => {
             if (currentQuantity + quantity > stock) {
 
                 alert("Quantity exceeds available stock.");
-
                 return;
             }
 
             existingItem.quantity = currentQuantity + quantity;
-
         } else {
 
             cart.push({
-                productId: product.id,
+                productId: cartId,
                 quantity: quantity
             });
-
         }
-
 
         try {
 
@@ -369,15 +232,12 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             alert("Product added to cart!");
-
         } catch (error) {
 
             console.error("Unable to save cart:", error);
 
             alert("Unable to save your cart.");
-
         }
-
     }
 
     // RELATED PRODUCTS
@@ -388,64 +248,87 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!product) return;
 
-
-        const related = getProductsData()
+        const related = products
             .filter(item =>
                 String(item.id) !== String(product.id) &&
                 item.category === product.category
             )
             .slice(0, 4);
 
-
         if (related.length === 0) {
 
             relatedContainer.innerHTML = `
-                <p class="related-empty">
-                    No related products available.
-                </p>
+                <p class="related-empty">No related products available.</p>
             `;
-
             return;
         }
 
-
         relatedContainer.innerHTML = related.map(item => `
-
             <a
                 href="product-detail.html?id=${encodeURIComponent(item.id)}"
                 class="related-card"
             >
-
                 <div class="related-image">
 
-                    ${createProductImage(item.image, item.name)}
-
+                    ${monoImage(item.name)}
                 </div>
-
-
                 <div class="related-info">
-
-                    <h3>
-                        ${escapeHTML(item.name)}
-                    </h3>
-
-                    <p>
-                        ${formatPrice(item.price)}
-                    </p>
-
+                    <h3>${escapeHTML(item.name)}</h3>
+                    <p>${formatPrice(item.price)}</p>
                 </div>
-
             </a>
 
         `).join("");
-
     }
 
+    if (!/^[1-9][0-9]{0,9}$/.test(productId)) {
+        renderProduct();
+        return;
+    }
 
-    // INITIALIZE
+    detailContainer.textContent = "Loading product...";
+    try {
+        const response = await window.fetchCatalog(window.monoAPI + "/produk/" + productId);
+        if (response.status === 401) {
+            detailContainer.textContent = "Please sign in to view this product.";
+            return;
+        }
+        if (response.status === 404) {
+            renderProduct();
+            return;
+        }
+        if (!response.ok) throw new Error();
+        const result = await response.json();
+        products.push(fromAPI(result.data));
+        renderProduct();
+    } catch {
+        detailContainer.textContent = "Unable to load this product. Please try again.";
+        return;
+    }
 
-    renderProduct();
+    async function loadRelated() {
+        const category = products[0].category;
+        try {
+            const params = new URLSearchParams({ kategori: category, view: "featured" });
+            const response = await window.fetchCatalog(window.monoAPI + "/produk?" + params);
+            if (!response.ok) throw new Error();
+            products.push(...(await response.json()).data.map(fromAPI));
+            renderRelatedProducts();
+        } catch {
+            relatedContainer.textContent = "Unable to load related products.";
+        }
+    }
 
-    renderRelatedProducts();
-
+    if (!products[0].category) {
+        renderRelatedProducts();
+    } else if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(entries => {
+            if (!entries.some(entry => entry.isIntersecting)) return;
+            observer.disconnect();
+            loadRelated();
+        }, { rootMargin: "240px" });
+        observer.observe(relatedContainer);
+    } else {
+        loadRelated();
+    }
 });

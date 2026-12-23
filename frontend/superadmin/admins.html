@@ -4,8 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Admin Management | MONO</title>
     <link rel="stylesheet" href="../css/super-admin-admins.css">
+    <link rel="stylesheet" href="../css/staff-live.css">
+    <link rel="stylesheet" href="../css/navigation.css">
+    <script defer src="../js/navigation.js"></script>
 </head>
 <body>
 
@@ -27,6 +31,7 @@
         <div class="sidebar-bottom">
             <div class="sidebar-label">STORE</div>
             <a href="../index.html" class="store-link">Back to Store</a>
+            <a href="login.html" class="store-link" data-logout>Logout</a>
         </div>
     </aside>
 
@@ -46,97 +51,7 @@
                 </div>
             </div>
         </header>
-
-        <section class="page-heading">
-            <div>
-                <h1>Manage Administrators</h1>
-                <p>Create, update, and manage administrator accounts.</p>
-            </div>
-
-            <button class="primary-button" id="open-add-modal">
-                + Add New Admin
-            </button>
-        </section>
-
-        <!-- STATISTICS -->
-
-        <section class="stats-grid">
-
-            <article class="stat-card">
-                <span>Total Admins</span>
-                <h2 id="total-admins">0</h2>
-                <p>Registered administrators</p>
-            </article>
-
-            <article class="stat-card">
-                <span>Active Admins</span>
-                <h2 id="active-admins">0</h2>
-                <p>Currently active accounts</p>
-            </article>
-
-            <article class="stat-card">
-                <span>Inactive Admins</span>
-                <h2 id="inactive-admins">0</h2>
-                <p>Disabled accounts</p>
-            </article>
-
-        </section>
-
-        <!-- ADMIN TABLE -->
-
-        <section class="panel">
-
-            <div class="panel-header">
-                <div>
-                    <h3>Administrator List</h3>
-                    <p>All registered administrator accounts</p>
-                </div>
-            </div>
-
-            <div class="toolbar">
-                <input
-                    type="text"
-                    id="search-admin"
-                    placeholder="Search name or email..."
-                >
-
-                <select id="status-filter">
-                    <option value="all">All Status</option>
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                </select>
-            </div>
-
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Administrator</th>
-                            <th>Email</th>
-                            <th>Phone</th>
-                            <th>Role</th>
-                            <th>Status</th>
-                            <th>Created At</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="admin-table-body">
-                        <tr>
-                            <td colspan="7" class="empty-state">
-                                No administrators found.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-        </section>
-
-        <footer class="page-footer">
-            MONO E-Commerce System &copy; 2026
-        </footer>
-
+        <section id="staff-live" aria-label="Store records"></section>
     </main>
 
     <!-- ADD / EDIT MODAL -->
@@ -216,8 +131,8 @@
 
     </div>
 
-    <script src="../js/pages/super-admin-admins.js"></script>
-    <script src="../js/pages/mono-activity-logger.js"></script>
-
+    <script src="../js/api.js"></script>
+    <script src="../js/staff.js"></script>
+    <script src="../js/pages/staff-live.js"></script>
 </body>
 </html>

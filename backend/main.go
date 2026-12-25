@@ -125,7 +125,7 @@ func main() {
 	registerStaffRoutes(router, db)
 
 	server := &http.Server{
-		Addr:              "127.0.0.1:8080",
+		Addr:              "0.0.0.0:8080",
 		Handler:           router,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,

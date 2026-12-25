@@ -79,3 +79,14 @@ before-*.sql
 !/testing/final_audit/perf/baseline/1/plan.jmx
 !/testing/final_audit/reports/jmeter/1/plan.jmx
 /testing/final_audit/previous/
+
+/.env
+/backend.env
+/Database/docker-init/01_database.sql
+
+# Docker credentials
+/.env
+/backend.env
+
+# Database dump
+/Database/docker-init/01_database.sql

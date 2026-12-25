@@ -4,7 +4,7 @@
     container_name: mono-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: Qwerty123!
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: bisnis
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}
     ports:

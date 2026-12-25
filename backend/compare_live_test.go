@@ -86,6 +86,10 @@ func TestCompareLive(t *testing.T) {
 				strings.HasPrefix(loginSQL, s) {
 				return true
 			}
+			// penjualan.go wraps its paged query at runtime, so this fragment is not a statement.
+			if strings.HasSuffix(s, " FROM (") {
+				return true
+			}
 			if strings.HasPrefix(s, "SELECT EXISTS(") && strings.HasSuffix(s, "(") {
 				s += legacyAliasSQL + "))"
 			}

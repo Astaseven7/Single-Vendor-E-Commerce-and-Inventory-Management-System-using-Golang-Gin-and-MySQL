@@ -89,3 +89,5 @@ before-*.sql
 # Local QA backups and credentials
 /backup/
 /backend.env
+/.env
+/Database/docker-init/01_database.sql

@@ -319,10 +319,10 @@
 }
 
 #total-revenue {
-    font-size: clamp(16px, 1.6vw, 25px);
+    font-size: clamp(16px, 1.4vw, 25px);
     letter-spacing: -0.5px;
     overflow-wrap: anywhere;
-    white-space: normal;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
 
@@ -682,6 +682,7 @@
 
     #total-revenue {
         font-size: 16px;
+        white-space: normal;
     }
 
     .dashboard-heading {

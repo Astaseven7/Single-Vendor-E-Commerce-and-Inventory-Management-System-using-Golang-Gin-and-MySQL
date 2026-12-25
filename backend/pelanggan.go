@@ -44,13 +44,43 @@ func getPelanggan(db *sql.DB) gin.HandlerFunc {
 		limit := 20
 		offset := (page - 1) * limit
 
+		search := strings.TrimSpace(c.Query("search"))
+		pattern := "%" + search + "%"
+
+		var searchID any
+
+		if id, err := strconv.Atoi(search); err == nil && id > 0 {
+			searchID = id
+		}
+
 		rows, err := db.QueryContext(
 			c.Request.Context(),
 			`SELECT id_pelanggan, nama, alamat, email, telepon
-			FROM pelanggan WHERE nama LIKE ? OR email LIKE ? OR id_pelanggan = ?
-			ORDER BY id_pelanggan
-			LIMIT ? OFFSET ?`,
-			"%"+c.Query("search")+"%", "%"+c.Query("search")+"%", c.Query("search"), limit+1, offset,
+     FROM pelanggan
+     WHERE nama LIKE ?
+        OR email LIKE ?
+        OR id_pelanggan = ?
+     ORDER BY
+        CASE
+            WHEN ? = '' THEN 0
+            WHEN id_pelanggan = ? THEN 0
+            WHEN nama = ? THEN 1
+            WHEN nama LIKE ? THEN 2
+            WHEN email = ? THEN 3
+            ELSE 4
+        END,
+        id_pelanggan ASC
+     LIMIT ? OFFSET ?`,
+			pattern,
+			pattern,
+			searchID,
+			search,
+			searchID,
+			search,
+			search+"%",
+			search,
+			limit+1,
+			offset,
 		)
 
 		if err != nil {
@@ -296,8 +326,14 @@ func pelangganError(c *gin.Context, err error) {
 		switch mysqlErr.Number {
 
 		case 1062:
+			message := "ID pelanggan sudah digunakan"
+
+			if strings.Contains(mysqlErr.Message, "uq_pelanggan_email") {
+				message = "Email pelanggan sudah digunakan"
+			}
+
 			c.JSON(409, gin.H{
-				"message": "ID pelanggan sudah digunakan",
+				"message": message,
 			})
 			return
 

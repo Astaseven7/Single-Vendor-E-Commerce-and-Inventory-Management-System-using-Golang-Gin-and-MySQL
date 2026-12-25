@@ -37,6 +37,13 @@ var sessions = make(map[string]Session)
 var sessionMu sync.Mutex
 var nextCleanup time.Time
 
+func sessionCookieName() string {
+	if os.Getenv("MONO_DOCKER") == "1" {
+		return "mono_docker_session"
+	}
+	return "session_token"
+}
+
 func secureCookie(c *gin.Context) bool {
 	return c.Request.TLS != nil || os.Getenv("COOKIE_SECURE") == "true" || gin.Mode() == gin.ReleaseMode
 }
@@ -139,7 +146,7 @@ func login(db *sql.DB) gin.HandlerFunc {
 			return
 		}
 		token := hex.EncodeToString(tokenBytes)
-		oldToken, _ := c.Cookie("session_token")
+		oldToken, _ := c.Cookie(sessionCookieName())
 
 		sessionMu.Lock()
 
@@ -164,7 +171,7 @@ func login(db *sql.DB) gin.HandlerFunc {
 
 		c.SetSameSite(http.SameSiteStrictMode)
 		c.SetCookie(
-			"session_token", token,
+			sessionCookieName(), token,
 			3600, "/", "", secureCookie(c), true,
 		)
 
@@ -177,7 +184,7 @@ func login(db *sql.DB) gin.HandlerFunc {
 }
 
 func logout(c *gin.Context) {
-	token, _ := c.Cookie("session_token")
+	token, _ := c.Cookie(sessionCookieName())
 
 	sessionMu.Lock()
 	if s, ok := sessions[token]; ok {
@@ -188,7 +195,7 @@ func logout(c *gin.Context) {
 
 	c.SetSameSite(http.SameSiteStrictMode)
 	c.SetCookie(
-		"session_token", "",
+		sessionCookieName(), "",
 		-1, "/", "", secureCookie(c), true,
 	)
 
@@ -199,7 +206,7 @@ func logout(c *gin.Context) {
 
 func requireAuth(db *sql.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		token, err := c.Cookie("session_token")
+		token, err := c.Cookie(sessionCookieName())
 
 		if err != nil {
 			c.AbortWithStatusJSON(401, gin.H{

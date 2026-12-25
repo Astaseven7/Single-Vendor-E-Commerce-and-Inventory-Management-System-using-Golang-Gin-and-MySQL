@@ -134,6 +134,10 @@ func main() {
 	if os.Getenv("MONO_DOCKER") == "1" {
 		listenAddr = ":8080"
 	}
+	if configuredAddr := os.Getenv("LISTEN_ADDR"); configuredAddr != "" {
+		listenAddr = configuredAddr
+	}
+
 	server := &http.Server{
 		Addr:              listenAddr,
 		Handler:           router,

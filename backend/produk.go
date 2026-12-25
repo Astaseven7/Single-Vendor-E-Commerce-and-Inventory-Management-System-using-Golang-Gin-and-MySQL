@@ -48,13 +48,29 @@ func getProduk(db *sql.DB) gin.HandlerFunc {
 		args := []interface{}{}
 
 		if search != "" {
-			where += " AND (nama_produk LIKE ? OR kategori LIKE ?)"
-			args = append(args, "%"+search+"%", "%"+search+"%")
+			pattern := "%" + search + "%"
+
+			if id, err := strconv.Atoi(search); err == nil && id > 0 {
+				where += " AND (id_produk = ? OR nama_produk LIKE ? OR kategori LIKE ?)"
+				args = append(args, id, pattern, pattern)
+			} else {
+				where += " AND (nama_produk LIKE ? OR kategori LIKE ?)"
+				args = append(args, pattern, pattern)
+			}
 		}
 
 		if kategori != "" && kategori != "all" {
 			where += " AND kategori = ?"
 			args = append(args, kategori)
+		}
+
+		switch c.Query("stock") {
+		case "in-stock":
+			where += " AND stok > 10"
+		case "low-stock":
+			where += " AND stok BETWEEN 1 AND 10"
+		case "out-of-stock":
+			where += " AND stok = 0"
 		}
 
 		orderBy := "id_produk ASC"
@@ -66,6 +82,10 @@ func getProduk(db *sql.DB) gin.HandlerFunc {
 			orderBy = "harga DESC, id_produk ASC"
 		case "name":
 			orderBy = "nama_produk ASC, id_produk ASC"
+		case "stock-low-high":
+			orderBy = "stok ASC, id_produk ASC"
+		case "stock-high-low":
+			orderBy = "stok DESC, id_produk ASC"
 		}
 
 		ctx := c.Request.Context()

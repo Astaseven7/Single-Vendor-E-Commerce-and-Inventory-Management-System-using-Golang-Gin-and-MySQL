@@ -1,4 +1,4 @@
-﻿services:
+services:
   mysql:
     image: mysql:8.0
     container_name: mono-mysql
@@ -26,6 +26,8 @@
     image: mono-backend:final
     container_name: mono-backend
     restart: unless-stopped
+    environment:
+      LISTEN_ADDR: ":8080"
     env_file:
       - ./backend.env
     volumes:

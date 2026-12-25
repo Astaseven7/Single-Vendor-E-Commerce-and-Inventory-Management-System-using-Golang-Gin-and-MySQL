@@ -77,11 +77,37 @@ Rekomendasi perbaikan meliputi optimasi query agregasi, evaluasi indeks, caching
 
 ## 9. Cara Menjalankan Pengujian
 
-1. Jalankan MySQL dan backend Golang.
-2. Siapkan file CSV data dan kredensial akun pengujian lokal.
-3. Buka performance_test.jmx menggunakan Apache JMeter.
-4. Sesuaikan jumlah thread berdasarkan tabel komposisi pengguna.
-5. Simpan konfigurasi dan jalankan JMeter dalam mode non-GUI.
-6. Buka HTML Dashboard untuk melihat hasil pengujian.
+Hasil pada bagian 3 sampai 8 berasal dari backend native sebelum optimasi dan sebelum stack Docker. Jangan digabung dengan hasil baru.
+
+1. Siapkan project QA sesuai [INSTALL_DOCKER.md](../docs/INSTALL_DOCKER.md#project-qa-terpisah).
+2. Jalankan `python testing/run_docker.py --stages 10,25,50,100,200 --durasi 150`. Tambah tahap 300 dan 400 bila 200 masih lulus.
+3. Buka `testing/results/docker_<waktu>/`. Isinya `ringkasan.md` dan, untuk tiap tahap, laporan HTML, file JTL, serta `mysql.json` (Threads_connected, lock wait, slow query, CPU, RAM).
+
+Skrip membuat CSV dari isi database, menjalankan JMeter non-GUI, dan memeriksa konsistensi checkout serta stok. Komposisi tiap tahap adalah 60% pencarian, 20% laporan, 10% checkout, dan 10% login, dengan think time 1 sampai 3 detik. Kriteria lulus: p95 setiap endpoint di bawah 2 detik dan error di bawah 1%.
+
+Menjalankan rencana secara manual:
+
+```
+jmeter -n -t testing/performance_test.jmx -Jport=8181 -Jdata=data/docker -Jsearch=6 -Jlaporan=2 -Jcheckout=1 -Jlogin=1 -Jdurasi=150 -l hasil.jtl -e -o laporan_html
+```
 
 File CSV kredensial tidak disertakan dalam repository untuk menjaga keamanan password.
+
+## 10. Hasil Stack Docker, 24 Desember 2026
+
+JMeter 5.6.3, backend, dan MySQL 8.0.46 berjalan di laptop yang sama (Core i5-1235U, RAM 8 GB, 3,67 GB untuk Docker). Data awal 1.000.000 penjualan, buffer pool 128 MB, pool backend 25 koneksi, 130 detik per tahap, ramp-up 10 detik, `AUTH_RATE_LIMIT` dinaikkan khusus QA.
+
+| Users | Sampel | req/s | Median (ms) | p95 total (ms) | p99 (ms) | p95 endpoint terburuk | Error | Koneksi maks | Lock wait | Slow query | Lulus |
+|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---|
+| 10 | 621 | 4,84 | 10 | 129 | 167 | Login 179 ms | 0% | 5 | 0 | 0 | ya |
+| 25 | 1.534 | 11,95 | 10 | 133 | 183 | Login 292 ms | 0% | 5 | 1 | 0 | ya |
+| 50 | 3.033 | 23,73 | 10 | 142 | 216 | Laporan 183 ms | 0% | 10 | 16 | 3 | ya |
+| 100 | 5.871 | 45,73 | 12 | 678 | 1.380 | Laporan 1.422 ms | 0% | 12 | 100 | 4 | ya |
+| 200 | 10.788 | 82,71 | 11 | 2.160 | 4.215 | Laporan 4.760 ms | 0% | 26 | 415 | 60 | tidak |
+
+- Pengguna maksimum yang teruji lulus adalah 100. Batas p95 2 detik terlewati di antara 100 dan 200 pengguna.
+- Pada 200 pengguna hanya laporan yang melewati batas. Pencarian p95 41 ms, checkout 1.080 ms, login 384 ms.
+- CPU MySQL sekitar 290% sejak 50 pengguna dan CPU backend sampai 263% pada 200 pengguna. Setiap checkout membatalkan cache laporan, sehingga query produk terlaris dihitung ulang dari tabel `penjualan`.
+- Throughput masih naik mendekati linear pada 200 pengguna, jadi puncak throughput belum ditemukan. Tahap 300 dan 400 belum diuji.
+- Konsistensi: 2.181 checkout sukses menghasilkan 2.181 penjualan. Pengurangan stok cocok, stok negatif 0, total salah 0, selisih ringkasan 0.
+- Usulan: hitung produk terlaris dari ringkasan harian per produk, atau izinkan cache laporan bertahan beberapa detik walau ada checkout baru.

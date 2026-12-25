@@ -48,6 +48,12 @@ func main() {
 		return
 	}
 
+	if os.Getenv("MONO_DOCKER") == "1" {
+		if err := prepareDocker(db); err != nil {
+			log.Fatal("Persiapan data Docker gagal: ", err)
+		}
+	}
+
 	router := gin.New()
 	var proxies []string
 	if os.Getenv("TRUST_LOCAL_PROXY") == "true" {
@@ -124,8 +130,16 @@ func main() {
 	registerLaporanRoutes(router, db)
 	registerStaffRoutes(router, db)
 
+	listenAddr := "127.0.0.1:8080"
+	if os.Getenv("MONO_DOCKER") == "1" {
+		listenAddr = ":8080"
+	}
+	if configuredAddr := os.Getenv("LISTEN_ADDR"); configuredAddr != "" {
+		listenAddr = configuredAddr
+	}
+
 	server := &http.Server{
-		Addr:              "0.0.0.0:8080",
+		Addr:              listenAddr,
 		Handler:           router,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,

@@ -80,13 +80,14 @@ before-*.sql
 !/testing/final_audit/reports/jmeter/1/plan.jmx
 /testing/final_audit/previous/
 
-/.env
-/backend.env
-/Database/docker-init/01_database.sql
+!.env.docker.example
+.env.docker
 
-# Docker credentials
-/.env
-/backend.env
+# CSV uji beban Docker, dibuat ulang oleh testing/run_docker.py
+/testing/data/docker/
 
-# Database dump
+# Local QA backups and credentials
+/backup/
+/backend.env
+/.env
 /Database/docker-init/01_database.sql

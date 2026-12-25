@@ -2,7 +2,9 @@ package main
 
 import (
 	"database/sql"
+	"fmt"
 	"net"
+	"os"
 	"time"
 
 	"github.com/go-sql-driver/mysql"
@@ -10,9 +12,21 @@ import (
 )
 
 func connectDatabase() (*sql.DB, error) {
-	env, err := godotenv.Read(".env")
-	if err != nil {
-		return nil, err
+	var env map[string]string
+	if os.Getenv("MONO_DOCKER") == "1" {
+		env = make(map[string]string)
+		for _, key := range []string{"DB_USER", "DB_PASSWORD", "DB_HOST", "DB_PORT", "DB_NAME"} {
+			env[key] = os.Getenv(key)
+			if env[key] == "" {
+				return nil, fmt.Errorf("missing %s", key)
+			}
+		}
+	} else {
+		var err error
+		env, err = godotenv.Read(".env")
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	config := mysql.NewConfig()

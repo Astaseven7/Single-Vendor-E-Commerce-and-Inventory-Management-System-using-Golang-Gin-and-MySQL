@@ -79,3 +79,13 @@ before-*.sql
 !/testing/final_audit/perf/baseline/1/plan.jmx
 !/testing/final_audit/reports/jmeter/1/plan.jmx
 /testing/final_audit/previous/
+
+!.env.docker.example
+.env.docker
+
+# CSV uji beban Docker, dibuat ulang oleh testing/run_docker.py
+/testing/data/docker/
+
+# Local QA backups and credentials
+/backup/
+/backend.env

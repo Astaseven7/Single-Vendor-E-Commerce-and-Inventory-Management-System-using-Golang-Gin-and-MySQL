@@ -3,6 +3,7 @@ package main
 import (
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -47,7 +48,12 @@ func corsMiddleware() gin.HandlerFunc {
 }
 
 // Fixed one-minute window. Limit map size even when addresses rotate.
+// AUTH_RATE_LIMIT raises the limit for load tests, where one address plays many users.
 func authThrottle() gin.HandlerFunc {
+	limit := 20
+	if n, err := strconv.Atoi(os.Getenv("AUTH_RATE_LIMIT")); err == nil && n > 0 {
+		limit = n
+	}
 	var mu sync.Mutex
 	counts := make(map[string]int)
 	until := time.Now().Add(time.Minute)
@@ -62,7 +68,7 @@ func authThrottle() gin.HandlerFunc {
 			clear(counts)
 			until = time.Now().Add(time.Minute)
 		}
-		limited := counts[key] >= 20 || (counts[key] == 0 && len(counts) >= 10000)
+		limited := counts[key] >= limit || (counts[key] == 0 && len(counts) >= 10000)
 		if !limited {
 			counts[key]++
 		}
